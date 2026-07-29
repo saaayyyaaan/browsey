@@ -722,7 +722,7 @@ export default function CollectionDetailPage() {
               </button>
               <button
                 type="button"
-                onClick={confirmDeleteCollection}
+                onClick={handleDeleteCollection}
                 disabled={deleting}
                 style={{
                   height: 34,
