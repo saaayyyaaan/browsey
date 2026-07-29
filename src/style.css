@@ -316,25 +316,201 @@ img {
   color: var(--ink);
 }
 
-.mobile-pop {
-  position: fixed;
-  inset: 66px 0 0;
-  z-index: 40;
-  background: var(--paper);
-  display: flex;
-  flex-direction: column;
+/* ── MOBILE NAV: header controls (theme toggle + hamburger) ── */
+.mobile-nav-controls {
+  display: none;
   align-items: center;
-  justify-content: center;
   gap: 8px;
 }
 
-.mobile-pop a,
-.mobile-pop button {
-  font-size: 18px;
-  padding: 12px;
+/* ── MOBILE NAV: full-screen overlay panel ── */
+.mobile-pop {
+  position: fixed;
+  inset: 58px 0 0;
+  z-index: 49;
+  background: var(--paper);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  animation: mobilePopIn .22s cubic-bezier(.16, 1, .3, 1);
+}
+
+@media (min-width: 769px) {
+  .mobile-pop {
+    display: none;
+  }
+}
+
+@keyframes mobilePopIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mobile-pop-content {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 18px 16px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Search shortcut */
+.mobile-pop-search-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  color: var(--muted);
+  font-size: 13px;
+  box-shadow: var(--shadow-sm);
+  transition: border-color .2s, color .2s;
+}
+
+.mobile-pop-search-btn:hover,
+.mobile-pop-search-btn:active {
+  border-color: var(--muted);
+  color: var(--ink);
+}
+
+/* Directory links */
+.mobile-pop-links {
+  display: flex;
+  flex-direction: column;
+}
+
+.mobile-pop-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 2px;
   text-decoration: none;
-  border: 0;
-  background: none;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -.2px;
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+  transition: color .2s;
+}
+
+.mobile-pop-links a svg {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.mobile-pop-links a.active {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 17px;
+}
+
+.mobile-pop-divider {
+  height: 1px;
+  background: var(--line);
+}
+
+/* Bottom actions */
+.mobile-pop-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mobile-submit-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 44px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+}
+
+/* Logged-in user card */
+.mobile-user-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  padding: 12px;
+  box-shadow: var(--shadow-sm);
+}
+
+.mobile-user-info {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+}
+
+.mobile-user-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  object-fit: cover;
+}
+
+.mobile-user-info strong {
+  display: block;
+  font-size: 14px;
+  letter-spacing: -.2px;
+  color: var(--ink);
+}
+
+.mobile-user-info span {
+  display: block;
+  font: 11px var(--mono);
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.mobile-signout-btn {
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  transition: all .2s;
+}
+
+.mobile-signout-btn:hover,
+.mobile-signout-btn:active {
+  border-color: #d66;
+  color: #d66;
+}
+
+/* Signed-out auth buttons */
+.mobile-auth-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.mobile-auth-row button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 42px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 600;
 }
 
 /* ============================================================
