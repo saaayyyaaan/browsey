@@ -313,7 +313,7 @@ export default function Navbar({ hideAuth = false }) {
 
       {/* MOBILE OVERLAY */}
       {mobileOpen && (
-        <div className="mobile-pop">
+        <div className="mobile-pop" onClick={(e) => { if (e.target === e.currentTarget) setMobileOpen(false); }}>
           <div className="mobile-pop-content">
             <button className="mobile-pop-search-btn" onClick={() => { setSearchOpen(true); setMobileOpen(false); }}>
               <Search size={13} /> Search websites...
