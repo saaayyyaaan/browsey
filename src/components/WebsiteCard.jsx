@@ -15,12 +15,17 @@ export default function WebsiteCard({ site }) {
   const userLiked = isLiked(site.id) || isLiked(site.slug);
   
   const [likeCount, setLikeCount] = useState(site.likeCount || 0);
+  const [bookmarkCount, setBookmarkCount] = useState(site.bookmarkCount || 0);
   const [isLiking, setIsLiking] = useState(false);
 
-  // Keep the like count in sync when fresh site data arrives from the server
+  // Keep like and save counts in sync when fresh site data arrives from server
   React.useEffect(() => {
     setLikeCount(site.likeCount || 0);
   }, [site.likeCount]);
+
+  React.useEffect(() => {
+    setBookmarkCount(site.bookmarkCount || 0);
+  }, [site.bookmarkCount]);
 
   const [coverError, setCoverError] = useState(false);
 
@@ -122,6 +127,8 @@ export default function WebsiteCard({ site }) {
   function handleSaveClick(e) {
     e.preventDefault();
     e.stopPropagation();
+    const isSaving = !saved;
+    setBookmarkCount(prev => isSaving ? prev + 1 : Math.max(0, prev - 1));
     toggleBookmark(site.slug || site.id, site.id || null);
   }
 
@@ -160,26 +167,6 @@ export default function WebsiteCard({ site }) {
             <span className="visit-pill">
               View Profile <ArrowUp size={11} />
             </span>
-          </div>
-
-          {/* Top Quick Actions (Save & Like overlay) */}
-          <div className="card-top-actions" onClick={e => e.stopPropagation()}>
-            <button
-              type="button"
-              className={`card-action-btn ${saved ? 'active-save' : ''}`}
-              onClick={handleSaveClick}
-              title={saved ? 'Remove bookmark' : 'Save website'}
-            >
-              <Bookmark size={13} filled={saved} />
-            </button>
-            <button
-              type="button"
-              className={`card-action-btn ${userLiked ? 'active-heart' : ''}`}
-              onClick={handleLikeClick}
-              title={userLiked ? 'Unlike' : 'Like website'}
-            >
-              <Heart size={13} filled={userLiked} style={{ color: '#ef4444' }} />
-            </button>
           </div>
         </div>
 
@@ -232,11 +219,11 @@ export default function WebsiteCard({ site }) {
             </span>
 
             <div className="meta-right-stats">
-              <span className={`meta-stat-pill ${userLiked ? 'liked' : ''}`} onClick={handleLikeClick} title="Total Likes">
+              <span className={`meta-stat-pill ${userLiked ? 'liked' : ''}`} onClick={handleLikeClick} title={userLiked ? 'Unlike' : 'Like website'}>
                 <Heart size={11} filled={userLiked} style={{ color: '#ef4444' }} /> {formatNumber(likeCount)}
               </span>
-              <span className={`meta-stat-pill ${saved ? 'saved' : ''}`} onClick={handleSaveClick} title="Total Saves">
-                <Bookmark size={11} filled={saved} style={{ color: 'var(--ink)' }} /> {formatNumber(site.bookmarkCount || 0)}
+              <span className={`meta-stat-pill ${saved ? 'saved' : ''}`} onClick={handleSaveClick} title={saved ? 'Remove bookmark' : 'Save website'}>
+                <Bookmark size={11} filled={saved} style={{ color: 'var(--ink)' }} /> {formatNumber(bookmarkCount)}
               </span>
             </div>
           </div>
