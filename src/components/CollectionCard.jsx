@@ -40,8 +40,11 @@ export default function CollectionCard({ collection, isMyCollection, onEdit, onD
     try {
       const res = await api.toggleCollectionBookmark(collection.id);
       if (res) {
-        if (typeof res.bookmarkCount === 'number') setBookmarkCount(res.bookmarkCount);
-        if (typeof res.isBookmarked === 'boolean') setSaved(res.isBookmarked);
+        // Server returns { bookmarked, count } — reconcile with server truth
+        const count = typeof res.count === 'number' ? res.count : res.bookmarkCount;
+        const isSaved = typeof res.bookmarked === 'boolean' ? res.bookmarked : res.isBookmarked;
+        if (typeof count === 'number') setBookmarkCount(count);
+        if (typeof isSaved === 'boolean') setSaved(isSaved);
       }
     } catch (err) {
       console.error('Failed to toggle collection bookmark:', err);

@@ -17,6 +17,11 @@ export default function WebsiteCard({ site }) {
   const [likeCount, setLikeCount] = useState(site.likeCount || 0);
   const [isLiking, setIsLiking] = useState(false);
 
+  // Keep the like count in sync when fresh site data arrives from the server
+  React.useEffect(() => {
+    setLikeCount(site.likeCount || 0);
+  }, [site.likeCount]);
+
   const [coverError, setCoverError] = useState(false);
 
   // Reset cover error when image or URL prop changes
@@ -104,7 +109,7 @@ export default function WebsiteCard({ site }) {
     // Optimistic UI update
     setLikeCount(prevLiked ? Math.max(0, prevCount - 1) : prevCount + 1);
 
-    const res = await toggleWebsiteLike(siteKey);
+    const res = await toggleWebsiteLike(siteKey, site.slug || null);
     if (res && typeof res.likeCount === 'number') {
       setLikeCount(res.likeCount);
     } else if (!res) {
@@ -117,7 +122,7 @@ export default function WebsiteCard({ site }) {
   function handleSaveClick(e) {
     e.preventDefault();
     e.stopPropagation();
-    toggleBookmark(site.slug || site.id);
+    toggleBookmark(site.slug || site.id, site.id || null);
   }
 
   return (
