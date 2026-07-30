@@ -272,8 +272,60 @@ export default function EditWebsitePage() {
 
   if (fetching) {
     return (
-      <div className="submit-page" style={{ textAlign: 'center', padding: '100px 20px' }}>
-        <div style={{ color: 'var(--muted)', fontSize: 15, fontWeight: 500 }}>Loading website details...</div>
+      <div className="submit-page edit-website-page skeleton-edit-container" style={{ maxWidth: 880, margin: '0 auto', padding: '36px 20px 120px' }}>
+        {/* Back button link skeleton */}
+        <div style={{ marginBottom: 24 }}>
+          <div className="skeleton-line" style={{ width: 140, height: 22, borderRadius: 8 }} />
+        </div>
+
+        {/* Header section skeleton */}
+        <div style={{ marginBottom: 32 }}>
+          <div className="skeleton-title" style={{ width: '60%', maxWidth: 240, height: 32, borderRadius: 8, marginBottom: 12 }} />
+          <div className="skeleton-line" style={{ width: '85%', maxWidth: 380, height: 16, borderRadius: 6 }} />
+        </div>
+
+        {/* Main form card skeleton */}
+        <div
+          style={{
+            background: 'var(--card-bg)',
+            border: '1px solid var(--border)',
+            borderRadius: 24,
+            padding: '28px 24px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 24,
+            boxShadow: '0 4px 20px rgba(0,0,0,0.03)',
+          }}
+        >
+          {/* Images Upload Section Skeleton */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div className="skeleton-line" style={{ width: 110, height: 14, borderRadius: 4 }} />
+            <div className="skeleton-image-upload-row" style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
+              <div className="skeleton-line" style={{ width: 72, height: 72, borderRadius: '50%', flexShrink: 0 }} />
+              <div className="skeleton-line" style={{ flex: 1, minWidth: 200, height: 110, borderRadius: 16 }} />
+            </div>
+          </div>
+
+          {/* Input Fields Skeletons */}
+          {[
+            { labelWidth: 120, height: 48 },
+            { labelWidth: 160, height: 48 },
+            { labelWidth: 100, height: 48 },
+            { labelWidth: 180, height: 48 },
+            { labelWidth: 140, height: 120 }, // Description
+            { labelWidth: 110, height: 48 }, // Pricing
+          ].map((field, idx) => (
+            <div key={idx} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div className="skeleton-line" style={{ width: field.labelWidth, height: 14, borderRadius: 4 }} />
+              <div className="skeleton-line" style={{ width: '100%', height: field.height, borderRadius: 14 }} />
+            </div>
+          ))}
+
+          {/* Save button skeleton */}
+          <div style={{ marginTop: 8 }}>
+            <div className="skeleton-line" style={{ width: '100%', height: 50, borderRadius: 9999 }} />
+          </div>
+        </div>
       </div>
     );
   }

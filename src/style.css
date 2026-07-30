@@ -15516,3 +15516,27 @@ a.ep-cancel-minimal:hover,
 .custom-select-item.is-selected span {
   font-weight: 500 !important;
 }
+
+/* ============================================================
+   RESPONSIVE EDIT WEBSITE SKELETON LOADER
+   ============================================================ */
+.skeleton-edit-container .skeleton-line,
+.skeleton-edit-container .skeleton-title {
+  animation: skeletonPulse 1.5s ease-in-out infinite;
+}
+
+@media (max-width: 640px) {
+  .skeleton-edit-container {
+    padding: 20px 14px 80px !important;
+  }
+
+  .skeleton-image-upload-row {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+
+  .skeleton-image-upload-row .skeleton-line:last-child {
+    width: 100% !important;
+    min-width: unset !important;
+  }
+}
