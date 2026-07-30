@@ -214,7 +214,7 @@ export default function ExplorePage() {
             </div>
           ) : (
             <div className={view === 'grid' ? 'site-grid' : 'site-list'}>
-              {results.slice(0, visibleCount).map(s => <WebsiteCard key={s.slug} site={s} />)}
+              {results.slice(0, visibleCount).map((s, idx) => <WebsiteCard key={s.id || s.slug || idx} site={s} />)}
             </div>
           )}
           {results.length === 0 && !loading && <p className="empty-state">No websites match your search or filters. Try adjusting them.</p>}

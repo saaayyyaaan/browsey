@@ -228,7 +228,7 @@ export default function WebsiteProfilePage() {
       ...prev,
       bookmarkCount: isSaving ? (prev.bookmarkCount || 0) + 1 : Math.max(0, (prev.bookmarkCount || 1) - 1)
     } : prev);
-    await toggleBookmark(site.slug || site.id);
+    await toggleBookmark(site.slug || site.id, site.id || null);
   }
 
   const userLiked = isLiked(site?.id) || isLiked(site?.slug);
@@ -314,7 +314,7 @@ export default function WebsiteProfilePage() {
     return () => { isMounted = false; };
   }, [slug]);
 
-  const saved = site ? bookmarks.includes(site.slug) : false;
+  const saved = site ? (isBookmarked(site.slug) || isBookmarked(site.id)) : false;
   const isVerifiedOwner = site && user && ((site.owner && String(site.owner.id) === String(user.id)) || user.role === 'admin');
   const userPendingClaim = Boolean(site && user && (
     claimData?.websiteId === site.id ||

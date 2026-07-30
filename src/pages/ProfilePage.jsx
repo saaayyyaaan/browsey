@@ -333,8 +333,8 @@ export default function ProfilePage() {
         ) : (
           <>
             {isOwn && tab === 'saved' && (
-              activeSavedSites.length > 0
-                ? <div className="site-grid">{activeSavedSites.map(s => <WebsiteCard key={s.slug || s.id} site={s}/>)}</div>
+              savedSites.length > 0
+                ? <div className="site-grid">{savedSites.map((s, idx) => <WebsiteCard key={s.id || s.slug || idx} site={s}/>)}</div>
                 : <div className="empty-state">
                     <h3>No saved websites yet</h3>
                     <p>Start exploring to bookmark your favorites!</p>
