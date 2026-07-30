@@ -177,7 +177,7 @@ export default function WebsiteCard({ site }) {
               onClick={handleSaveClick}
               title={saved ? 'Remove bookmark' : 'Save website'}
             >
-              <Bookmark size={11} filled={saved} style={{ color: 'var(--ink)' }} />
+              <Bookmark size={13} filled={saved} style={{ color: 'var(--ink)' }} />
               <span>{formatNumber(bookmarkCount)}</span>
             </button>
             <button
@@ -186,7 +186,7 @@ export default function WebsiteCard({ site }) {
               onClick={handleLikeClick}
               title={userLiked ? 'Unlike' : 'Like website'}
             >
-              <Heart size={11} filled={userLiked} style={{ color: '#ef4444' }} />
+              <Heart size={13} filled={userLiked} style={{ color: '#ef4444' }} />
               <span>{formatNumber(likeCount)}</span>
             </button>
           </div>
