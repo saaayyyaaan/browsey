@@ -266,20 +266,28 @@ export async function isCollectionBookmarked(collectionId, userId) {
   return Boolean(b);
 }
 
-/** Toggle collection bookmark */
+/**
+ * Toggle collection bookmark — race-safe insert-first toggle.
+ * The unique (collection, user) index guarantees correctness under rapid clicks.
+ */
 export async function toggleCollectionBookmark(collectionId, userId) {
   if (!collectionId || !userId) return { bookmarked: false, count: 0 };
 
-  const existing = await isCollectionBookmarked(collectionId, userId);
-  if (existing) {
+  const insertRes = await db.insert(collectionBookmarks)
+    .values({ id: crypto.randomUUID(), collectionId, userId })
+    .onConflictDoNothing();
+
+  let bookmarked;
+  if (insertRes.rowsAffected > 0) {
+    bookmarked = true;
+  } else {
+    // Row already existed — this click is an unsave.
     await db.delete(collectionBookmarks)
       .where(and(eq(collectionBookmarks.collectionId, collectionId), eq(collectionBookmarks.userId, userId)));
-  } else {
-    const id = crypto.randomUUID();
-    await db.insert(collectionBookmarks).values({ id, collectionId, userId }).onConflictDoNothing();
+    bookmarked = false;
   }
 
-  // Count total bookmarks
+  // Count total bookmarks (exact, never drifts)
   const rows = await db.select({ count: sql`count(*)` })
     .from(collectionBookmarks)
     .where(eq(collectionBookmarks.collectionId, collectionId));
@@ -289,7 +297,16 @@ export async function toggleCollectionBookmark(collectionId, userId) {
     .set({ bookmarkCount: totalBookmarks })
     .where(eq(collections.id, collectionId));
 
-  return { bookmarked: !existing, count: totalBookmarks };
+  return { bookmarked, count: totalBookmarks };
+}
+
+/** Get IDs of collections bookmarked by a user */
+export async function getBookmarkedCollectionIds(userId) {
+  if (!userId) return [];
+  const rows = await db.select({ collectionId: collectionBookmarks.collectionId })
+    .from(collectionBookmarks)
+    .where(eq(collectionBookmarks.userId, userId));
+  return rows.map(r => r.collectionId);
 }
 
 /** Get bookmarked collections by user */

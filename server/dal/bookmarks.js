@@ -28,34 +28,41 @@ export async function getUserBookmarks(userId) {
   return enrichWebsiteList(rows);
 }
 
-/** Toggle bookmark — returns { bookmarked: true/false } */
+/**
+ * Toggle bookmark — returns { bookmarked: boolean, count: number }
+ * Race-safe: inserts first and relies on the unique (user, website) index,
+ * then recomputes the exact count so it can never drift under rapid clicks.
+ */
 export async function toggleBookmark(userId, websiteIdOrSlug) {
   const [site] = await db.select({ id: websites.id })
     .from(websites)
     .where(or(eq(websites.id, websiteIdOrSlug), eq(websites.slug, websiteIdOrSlug)))
     .limit(1);
-  const targetId = site ? site.id : websiteIdOrSlug;
+  if (!site) throw new Error('Website not found');
+  const targetId = site.id;
 
-  const [existing] = await db.select().from(bookmarks)
-    .where(and(eq(bookmarks.userId, userId), eq(bookmarks.websiteId, targetId)))
-    .limit(1);
+  const insertRes = await db.insert(bookmarks)
+    .values({ id: crypto.randomUUID(), userId, websiteId: targetId })
+    .onConflictDoNothing();
 
-  if (existing) {
-    await db.delete(bookmarks).where(eq(bookmarks.id, existing.id));
-    await db.update(websites)
-      .set({ bookmarkCount: sql`max(${websites.bookmarkCount} - 1, 0)` })
-      .where(eq(websites.id, targetId));
-    const [updated] = await db.select({ count: websites.bookmarkCount }).from(websites).where(eq(websites.id, targetId));
-    return { bookmarked: false, count: updated?.count || 0 };
+  let bookmarked;
+  if (insertRes.rowsAffected > 0) {
+    bookmarked = true;
   } else {
-    const id = crypto.randomUUID();
-    await db.insert(bookmarks).values({ id, userId, websiteId: targetId });
-    await db.update(websites)
-      .set({ bookmarkCount: sql`${websites.bookmarkCount} + 1` })
-      .where(eq(websites.id, targetId));
-    const [updated] = await db.select({ count: websites.bookmarkCount }).from(websites).where(eq(websites.id, targetId));
-    return { bookmarked: true, count: updated?.count || 1 };
+    // Row already existed — this click is an unsave.
+    await db.delete(bookmarks)
+      .where(and(eq(bookmarks.userId, userId), eq(bookmarks.websiteId, targetId)));
+    bookmarked = false;
   }
+
+  // Always persist the exact count instead of incrementing/decrementing.
+  const [countRow] = await db.select({ count: sql`count(*)` })
+    .from(bookmarks)
+    .where(eq(bookmarks.websiteId, targetId));
+  const exactCount = Number(countRow?.count || 0);
+  await db.update(websites).set({ bookmarkCount: exactCount }).where(eq(websites.id, targetId));
+
+  return { bookmarked, count: exactCount };
 }
 
 /** Check if a user has bookmarked a website */

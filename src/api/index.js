@@ -10,23 +10,22 @@ export function clearApiCache() {
   apiCache.clear();
 }
 
+// User-specific / interaction endpoints must never be cached — likes and
+// saves have to be accurate and instant, and cached responses could leak
+// across login sessions.
+const NO_CACHE_RE = /(\/likes|\/bookmarks|\/bookmark\b|\/auth\/|\/collections\?|\/collections\/)/;
+
 /** Helper for fetch requests with optional Auth token & GET caching */
 async function fetchApi(endpoint, options = {}) {
   const isGet = !options.method || options.method.toUpperCase() === 'GET';
   const cacheKey = endpoint;
+  const cacheable = isGet && !options.noCache && !NO_CACHE_RE.test(endpoint);
 
-  // 1. Serve from cache instantly if available
-  if (isGet && !options.noCache) {
+  // 1. Serve from cache only while fresh (no stale-while-revalidate:
+  //    stale like/save counts must never be shown)
+  if (cacheable) {
     const cached = apiCache.get(cacheKey);
-    if (cached) {
-      const isFresh = (Date.now() - cached.timestamp) < CACHE_TTL_MS;
-      if (isFresh) {
-        return cached.data;
-      }
-      // Stale-while-revalidate: Return cached data instantly, refresh in background
-      fetchApiRaw(endpoint, options).then(freshData => {
-        apiCache.set(cacheKey, { data: freshData, timestamp: Date.now() });
-      }).catch(() => {});
+    if (cached && (Date.now() - cached.timestamp) < CACHE_TTL_MS) {
       return cached.data;
     }
   }
@@ -37,7 +36,7 @@ async function fetchApi(endpoint, options = {}) {
   }
 
   const data = await fetchApiRaw(endpoint, options);
-  if (isGet) {
+  if (cacheable) {
     apiCache.set(cacheKey, { data, timestamp: Date.now() });
   }
   return data;
@@ -230,6 +229,7 @@ export async function uploadImage(file, folder = 'uploads') {
 
 export function logout() {
   localStorage.removeItem('browsey_auth_token');
+  clearApiCache();
 }
 
 // ── Password Management APIs ─────────────────────────────────────────────────

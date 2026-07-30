@@ -7,9 +7,16 @@ const app = new Hono();
 // POST /api/bookmarks/toggle — requires email verification
 app.post('/toggle', requireVerifiedMiddleware, async (c) => {
   const user = c.get('user');
-  const { websiteId } = await c.req.json();
-  const result = await dal.toggleBookmark(user.id, websiteId);
-  return c.json(result);
+  const body = await c.req.json();
+  const websiteId = body.websiteId || body.websiteSlug || body.id || body.slug;
+  if (!websiteId) return c.json({ error: 'Website ID is required' }, 400);
+
+  try {
+    const result = await dal.toggleBookmark(user.id, websiteId);
+    return c.json(result);
+  } catch (err) {
+    return c.json({ error: err.message || 'Failed to toggle bookmark' }, 400);
+  }
 });
 
 // GET /api/bookmarks?userId=...

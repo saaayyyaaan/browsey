@@ -18,6 +18,10 @@ function notifyCrossTab(actionType = 'SYNC_STATE') {
   }
 }
 
+// In-flight toggle locks: prevents rapid double-clicks from firing
+// overlapping requests that corrupt like/save state.
+const pendingToggles = new Set();
+
 export const useStore = create(
   persist(
     (set, get) => ({
@@ -30,23 +34,46 @@ export const useStore = create(
 
       // Bookmarks
       bookmarks: [],
-      async toggleBookmark(slugOrId) {
-        if (!get().requireVerification('save bookmarks', () => get().toggleBookmark(slugOrId))) return;
-        const isBookmarked = get().bookmarks.includes(slugOrId);
+      async toggleBookmark(slugOrId, altKey = null) {
+        if (!get().requireVerification('save bookmarks', () => get().toggleBookmark(slugOrId, altKey))) return;
+
+        // A website can be tracked by BOTH slug and id — always toggle every
+        // known key, otherwise items get stuck as "saved".
+        const keys = Array.from(new Set([slugOrId, altKey].filter(Boolean)));
+        const lockKey = `bookmark:${keys.join('|')}`;
+        if (pendingToggles.has(lockKey)) return; // ignore rapid double clicks
+        pendingToggles.add(lockKey);
+
+        const wasBookmarked = keys.some(k => get().bookmarks.includes(k));
+        // Optimistic instant update
         set(s => ({
-          bookmarks: isBookmarked
-            ? s.bookmarks.filter(b => b !== slugOrId)
-            : [...s.bookmarks, slugOrId],
+          bookmarks: wasBookmarked
+            ? s.bookmarks.filter(b => !keys.includes(b))
+            : Array.from(new Set([...s.bookmarks, ...keys])),
         }));
         notifyCrossTab('BOOKMARK_CHANGE');
 
-        const currentUser = get().user;
-        if (currentUser) {
-          try {
-            await api.toggleBookmark(currentUser.id, slugOrId);
-          } catch (err) {
-            console.error('Failed to sync bookmark with backend:', err);
+        try {
+          const res = await api.toggleBookmark(get().user?.id, slugOrId);
+          // Reconcile with server truth
+          if (res && typeof res.bookmarked === 'boolean') {
+            set(s => ({
+              bookmarks: res.bookmarked
+                ? Array.from(new Set([...s.bookmarks, ...keys]))
+                : s.bookmarks.filter(b => !keys.includes(b)),
+            }));
           }
+        } catch (err) {
+          console.error('Failed to sync bookmark with backend:', err);
+          // Roll back optimistic update on failure
+          set(s => ({
+            bookmarks: wasBookmarked
+              ? Array.from(new Set([...s.bookmarks, ...keys]))
+              : s.bookmarks.filter(b => !keys.includes(b)),
+          }));
+          notifyCrossTab('BOOKMARK_CHANGE');
+        } finally {
+          pendingToggles.delete(lockKey);
         }
       },
       isBookmarked(slugOrId) { return get().bookmarks.includes(slugOrId); },
@@ -54,29 +81,46 @@ export const useStore = create(
       // Likes
       likedWebsites: [],
       isLiked(slugOrId) { return get().likedWebsites.includes(slugOrId); },
-      async toggleWebsiteLike(siteIdOrSlug) {
-        if (!get().requireVerification('like this website', () => get().toggleWebsiteLike(siteIdOrSlug))) return null;
-        const isCurrentlyLiked = get().likedWebsites.includes(siteIdOrSlug);
+      async toggleWebsiteLike(siteIdOrSlug, altKey = null) {
+        if (!get().requireVerification('like this website', () => get().toggleWebsiteLike(siteIdOrSlug, altKey))) return null;
+
+        const keys = Array.from(new Set([siteIdOrSlug, altKey].filter(Boolean)));
+        const lockKey = `like:${keys.join('|')}`;
+        if (pendingToggles.has(lockKey)) return null; // ignore rapid double clicks
+        pendingToggles.add(lockKey);
+
+        const wasLiked = keys.some(k => get().likedWebsites.includes(k));
+        // Optimistic instant update
         set(s => ({
-          likedWebsites: isCurrentlyLiked
-            ? s.likedWebsites.filter(id => id !== siteIdOrSlug)
-            : [...s.likedWebsites, siteIdOrSlug],
+          likedWebsites: wasLiked
+            ? s.likedWebsites.filter(id => !keys.includes(id))
+            : Array.from(new Set([...s.likedWebsites, ...keys])),
         }));
         notifyCrossTab('LIKE_CHANGE');
 
         try {
           const res = await api.toggleWebsiteLike(siteIdOrSlug);
+          // Reconcile with server truth
+          if (res && typeof res.liked === 'boolean') {
+            set(s => ({
+              likedWebsites: res.liked
+                ? Array.from(new Set([...s.likedWebsites, ...keys]))
+                : s.likedWebsites.filter(id => !keys.includes(id)),
+            }));
+          }
           return res;
         } catch (err) {
           console.error('Failed to sync like with backend:', err);
           // Rollback on failure
           set(s => ({
-            likedWebsites: isCurrentlyLiked
-              ? [...s.likedWebsites, siteIdOrSlug]
-              : s.likedWebsites.filter(id => id !== siteIdOrSlug),
+            likedWebsites: wasLiked
+              ? Array.from(new Set([...s.likedWebsites, ...keys]))
+              : s.likedWebsites.filter(id => !keys.includes(id)),
           }));
           notifyCrossTab('LIKE_CHANGE');
           return null;
+        } finally {
+          pendingToggles.delete(lockKey);
         }
       },
 
@@ -106,9 +150,8 @@ export const useStore = create(
                 if (b.websiteSlug) keys.push(b.websiteSlug);
                 if (b.websiteId) keys.push(b.websiteId);
               });
-              set(s => ({
-                bookmarks: Array.from(new Set([...s.bookmarks, ...keys]))
-              }));
+              // Replace (don't merge) so unsaved items never linger locally
+              set({ bookmarks: Array.from(new Set(keys)) });
             }
           }).catch(() => {});
 
@@ -182,7 +225,7 @@ export const useStore = create(
     }),
     {
       name: 'browsey-store',
-      partialize: s => ({ theme: s.theme, bookmarks: s.bookmarks, user: s.user, subscribedEmails: s.subscribedEmails }),
+      partialize: s => ({ theme: s.theme, bookmarks: s.bookmarks, likedWebsites: s.likedWebsites, user: s.user, subscribedEmails: s.subscribedEmails }),
     }
   )
 );

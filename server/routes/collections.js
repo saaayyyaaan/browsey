@@ -18,7 +18,7 @@ function processTags(tagsInput) {
 }
 
 // GET /api/collections
-app.get('/', async (c) => {
+app.get('/', optionalAuth, async (c) => {
   const limit = parseInt(c.req.query('limit') || '50');
   const offset = parseInt(c.req.query('offset') || '0');
   const search = c.req.query('search') || c.req.query('q') || '';
@@ -26,6 +26,14 @@ app.get('/', async (c) => {
   const sort = c.req.query('sort') || 'saved';
 
   const data = await dal.getPublicCollections({ limit, offset, search, tag, sort });
+
+  // Attach per-user saved state so cards show correct save status instantly
+  const user = c.get('user');
+  if (user && data.length) {
+    const savedIds = new Set(await dal.getBookmarkedCollectionIds(user.id));
+    for (const col of data) col.isBookmarked = savedIds.has(col.id);
+  }
+
   return c.json({ data });
 });
 
@@ -50,6 +58,11 @@ app.get('/:id', optionalAuth, async (c) => {
 
   if (!col.isPublic && !isCreator) {
     return c.json({ error: 'This collection is private' }, 403);
+  }
+
+  // Attach per-user saved state
+  if (viewer) {
+    col.isBookmarked = await dal.isCollectionBookmarked(col.id, viewer.id);
   }
 
   return c.json({ data: col });
