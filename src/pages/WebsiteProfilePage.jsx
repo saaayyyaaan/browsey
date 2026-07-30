@@ -122,7 +122,7 @@ function getWebsiteLogo(site) {
 export default function WebsiteProfilePage() {
   const { slug } = useParams();
   const navigate = useNavigate();
-  const { toggleBookmark, bookmarks, notify, user, requireVerification, openAuthModal, toggleWebsiteLike, isLiked } = useStore();
+  const { toggleBookmark, isBookmarked, bookmarks, notify, user, requireVerification, openAuthModal, toggleWebsiteLike, isLiked } = useStore();
   const [site, setSite] = useState(null);
   const [editSlug, setEditSlug] = useState('');
   const [slugChecking, setSlugChecking] = useState(false);

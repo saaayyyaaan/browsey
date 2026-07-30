@@ -15464,3 +15464,32 @@ a.ep-cancel-minimal:hover,
   border-color: var(--border) !important;
   color: var(--ink) !important;
 }
+
+/* ============================================================
+   REPLY COMMENT / REVIEW REPLY CONTAINER (#f7f7f4 FOR LIGHT THEME ONLY)
+   ============================================================ */
+.review-reply-form {
+  margin-top: 12px;
+  padding: 18px;
+  border-radius: 16px;
+  background: #f7f7f4 !important;
+  border: 1px solid var(--line) !important;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.review-reply-form .review-reply-textarea {
+  background: #ffffff !important;
+  color: var(--ink) !important;
+}
+
+[data-theme="dark"] .review-reply-form {
+  background: var(--subtle) !important;
+  border-color: var(--border) !important;
+}
+
+[data-theme="dark"] .review-reply-form .review-reply-textarea {
+  background: var(--card-bg) !important;
+  color: var(--ink) !important;
+}
