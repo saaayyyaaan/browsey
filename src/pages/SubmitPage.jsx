@@ -262,7 +262,7 @@ export default function SubmitPage() {
               {/* Website Logo / Favicon */}
               <div className="sp-field-group">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
-                  <span className="sp-label" style={{ margin: 0 }}>WEBSITE LOGO / FAVICON</span>
+                  <span className="sp-label" style={{ margin: 0 }}>Website Logo / Favicon</span>
                   <span style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 500 }}>Max 5MB</span>
                 </div>
                 <div
@@ -315,7 +315,7 @@ export default function SubmitPage() {
               {/* Website Cover Art Image (3:1 Widescreen) */}
               <div className="sp-field-group">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
-                  <span className="sp-label" style={{ margin: 0 }}>WEBSITE COVER ART (3:1 WIDESCREEN)</span>
+                  <span className="sp-label" style={{ margin: 0 }}>Website Cover Art (3:1 Widescreen)</span>
                   <span style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 500 }}>Max 10MB</span>
                 </div>
                 <div
@@ -330,7 +330,7 @@ export default function SubmitPage() {
                     position: 'relative',
                     overflow: 'hidden',
                     border: '1px solid var(--line)',
-                    background: coverImageUrl ? `url(${coverImageUrl}) center/cover no-repeat` : 'var(--subtle)',
+                    background: coverImageUrl ? `url(${coverImageUrl}) center/cover no-repeat` : '#f7f7f4',
                   }}
                 >
                   {!coverImageUrl && (
@@ -364,7 +364,7 @@ export default function SubmitPage() {
               {/* Website Name */}
               <div className="sp-field-group">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span className="sp-label">WEBSITE NAME <span style={{ color: '#ef4444' }}>*</span></span>
+                  <span className="sp-label">Website Name <span style={{ color: '#ef4444' }}>*</span></span>
                   {validationErrors.name && <span style={{ color: '#ef4444', fontSize: 11.5, fontWeight: 500 }}>Required</span>}
                 </div>
                 <input
@@ -381,7 +381,7 @@ export default function SubmitPage() {
               {categoriesList.length > 0 && (
                 <div className="sp-field-group">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span className="sp-label">CATEGORY <span style={{ color: '#ef4444' }}>*</span></span>
+                    <span className="sp-label">Category <span style={{ color: '#ef4444' }}>*</span></span>
                     {validationErrors.categoryId && <span style={{ color: '#ef4444', fontSize: 11.5, fontWeight: 500 }}>Required</span>}
                   </div>
                   <div style={validationErrors.categoryId ? { border: '1.5px solid #ef4444', borderRadius: 12 } : {}}>
@@ -398,7 +398,7 @@ export default function SubmitPage() {
               {/* Short Tagline */}
               <div className="sp-field-group">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span className="sp-label">SHORT TAGLINE (1-2 SENTENCES) <span style={{ color: '#ef4444' }}>*</span></span>
+                  <span className="sp-label">Short Tagline (1-2 Sentences) <span style={{ color: '#ef4444' }}>*</span></span>
                   {validationErrors.tagline && <span style={{ color: '#ef4444', fontSize: 11.5, fontWeight: 500 }}>Required</span>}
                 </div>
                 <input
@@ -414,7 +414,7 @@ export default function SubmitPage() {
               {/* Detailed Description */}
               <div className="sp-field-group">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span className="sp-label">DETAILED DESCRIPTION <span style={{ color: '#ef4444' }}>*</span></span>
+                  <span className="sp-label">Detailed Description <span style={{ color: '#ef4444' }}>*</span></span>
                   {validationErrors.description && <span style={{ color: '#ef4444', fontSize: 11.5, fontWeight: 500 }}>Required</span>}
                 </div>
                 <textarea
@@ -429,7 +429,7 @@ export default function SubmitPage() {
 
               {/* Pricing Tier */}
               <div className="sp-field-group">
-                <span className="sp-label">PRICING MODEL</span>
+                <span className="sp-label">Pricing Model</span>
                 <CustomSelect
                   value={pricing}
                   onChange={val => setPricing(val)}
@@ -441,7 +441,7 @@ export default function SubmitPage() {
               {/* Tags Input (Separated by Commas, Max 5) */}
               <div className="sp-field-group">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                  <span className="sp-label" style={{ margin: 0 }}>SEO TAGS</span>
+                  <span className="sp-label" style={{ margin: 0 }}>SEO Tags</span>
                   <span style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 500 }}>Separated by commas (Max 5 tags)</span>
                 </div>
                 <input

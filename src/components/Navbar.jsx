@@ -19,6 +19,8 @@ export default function Navbar({ hideAuth = false }) {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [newsletterOpen, setNewsletterOpen] = useState(false);
+  const [mobileNewsletterOpen, setMobileNewsletterOpen] = useState(false);
+  const mobileNewsletterRef = useRef(null);
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterLoading, setNewsletterLoading] = useState(false);
   const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
@@ -31,6 +33,7 @@ export default function Navbar({ hideAuth = false }) {
     setUserMenuOpen(false);
     setNewsletterOpen(false);
     setMobileOpen(false);
+    setMobileNewsletterOpen(false);
   }, [location.pathname]);
 
   useEffect(() => {
@@ -61,10 +64,11 @@ export default function Navbar({ hideAuth = false }) {
     const h = (e) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target)) setUserMenuOpen(false);
       if (newsletterRef.current && !newsletterRef.current.contains(e.target)) setNewsletterOpen(false);
+      if (mobileNewsletterRef.current && !mobileNewsletterRef.current.contains(e.target)) setMobileNewsletterOpen(false);
     };
-    if (userMenuOpen || newsletterOpen) document.addEventListener('mousedown', h);
+    if (userMenuOpen || newsletterOpen || mobileNewsletterOpen) document.addEventListener('mousedown', h);
     return () => document.removeEventListener('mousedown', h);
-  }, [userMenuOpen, newsletterOpen]);
+  }, [userMenuOpen, newsletterOpen, mobileNewsletterOpen]);
 
   // Auto-fill logged-in user's email into newsletter form & lock editing
   useEffect(() => {
@@ -83,6 +87,9 @@ export default function Navbar({ hideAuth = false }) {
       const res = await api.subscribeNewsletter(newsletterEmail, 'navbar');
       addSubscribedEmail(newsletterEmail);
       setNewsletterSubscribed(true);
+      if (res.alreadySubscribed) {
+        addSubscribedEmail(newsletterEmail);
+      }
       notify(res.message || 'Thank you for subscribing to our newsletter!');
     } catch (err) {
       notify(err.message || 'Failed to subscribe. Please try again.');
@@ -117,108 +124,6 @@ export default function Navbar({ hideAuth = false }) {
           <button className="search-trigger" onClick={() => setSearchOpen(true)} title="Search websites (⌘K)">
             <Search size={14} /> <span>Search</span> <kbd>⌘K</kbd>
           </button>
-
-          {/* NEWSLETTER SUBSCRIBE ICON TRIGGER */}
-          <div className="user-nav-dropdown" ref={newsletterRef} style={{ position: 'relative' }}>
-            <button
-              className="theme-btn"
-              onClick={() => setNewsletterOpen(!newsletterOpen)}
-              title="Subscribe to Newsletter"
-              aria-label="Subscribe to Newsletter"
-              style={{
-                borderColor: newsletterOpen ? 'var(--ink)' : 'var(--line)',
-                color: newsletterOpen ? 'var(--ink)' : 'var(--muted)',
-              }}
-            >
-              <Mail size={15} />
-            </button>
-
-            {/* NEWSLETTER POPUP */}
-            {newsletterOpen && (
-              <div
-                className="user-menu-popover"
-                style={{
-                  width: 300,
-                  padding: 20,
-                  right: 0,
-                  left: 'auto',
-                  top: 'calc(100% + 8px)',
-                }}
-              >
-                <div style={{ marginBottom: 12 }}>
-                  <h4 style={{ fontFamily: 'var(--serif)', fontSize: 20, margin: '0 0 4px', color: 'var(--ink)', fontWeight: 400 }}>
-                    The Browsey Newsletter.
-                  </h4>
-                  <p style={{ fontSize: 12.5, color: 'var(--muted)', margin: 0, lineHeight: 1.45 }}>
-                    Handpicked weekly updates on newest tools, side projects, and web design.
-                  </p>
-                </div>
-
-                {isAlreadySubscribed ? (
-                  <div style={{ padding: '16px 0 8px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
-                    <div className="subscribe-tick-icon" style={{ width: 44, height: 44, borderRadius: '50%', background: '#10B981', color: '#ffffff', display: 'grid', placeItems: 'center', boxShadow: '0 4px 12px rgba(16,185,129,0.25)' }}>
-                      <Check size={24} />
-                    </div>
-                    <h5 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: 'var(--ink)' }}>
-                      You're Subscribed!
-                    </h5>
-                    <p style={{ margin: 0, fontSize: 12, color: 'var(--muted)', lineHeight: 1.4 }}>
-                      Weekly updates will be sent to <b>{newsletterEmail}</b>.
-                    </p>
-                  </div>
-                ) : (
-                  <form onSubmit={handleNewsletterSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    <div style={{ position: 'relative' }}>
-                      <input
-                        type="email"
-                        required
-                        placeholder="your@email.com"
-                        value={newsletterEmail}
-                        readOnly={Boolean(user?.email)}
-                        onChange={(e) => !user?.email && setNewsletterEmail(e.target.value)}
-                        style={{
-                          width: '100%',
-                          height: 38,
-                          borderRadius: 10,
-                          border: '1px solid var(--border)',
-                          background: user?.email ? 'var(--subtle)' : 'var(--paper)',
-                          padding: '0 12px',
-                          fontSize: 13,
-                          color: 'var(--ink)',
-                          outline: 'none',
-                          cursor: user?.email ? 'not-allowed' : 'text',
-                          opacity: user?.email ? 0.85 : 1,
-                        }}
-                      />
-                    </div>
-                    <button
-                      type="submit"
-                      disabled={newsletterLoading}
-                      style={{
-                        height: 36,
-                        borderRadius: 10,
-                        background: 'var(--ink)',
-                        color: 'var(--paper)',
-                        border: 'none',
-                        fontSize: 13,
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: 6,
-                      }}
-                    >
-                      {newsletterLoading ? 'Subscribing...' : 'Subscribe Free'}
-                    </button>
-                  </form>
-                )}
-                <div style={{ marginTop: 12, paddingTop: 10, borderTop: '1px solid var(--line)', textAlign: 'center', fontSize: 11.5, color: 'var(--muted)' }}>
-                  Zero spam · Unsubscribe anytime
-                </div>
-              </div>
-            )}
-          </div>
 
           {/* THEME TOGGLE */}
           <button className="theme-btn" onClick={toggleTheme} aria-label="Toggle theme">
@@ -298,6 +203,72 @@ export default function Navbar({ hideAuth = false }) {
 
         {/* MOBILE HEADER CONTROLS */}
         <div className="mobile-nav-controls">
+          <div className="mobile-newsletter-trigger-wrap" ref={mobileNewsletterRef}>
+            <button
+              className="theme-btn mobile-theme-btn"
+              onClick={() => setMobileNewsletterOpen(!mobileNewsletterOpen)}
+              aria-label="Newsletter"
+              style={{
+                borderColor: mobileNewsletterOpen ? 'var(--ink)' : undefined,
+                color: mobileNewsletterOpen ? 'var(--ink)' : undefined,
+              }}
+            >
+              <Mail size={15} />
+            </button>
+            {/* MOBILE NEWSLETTER POPUP */}
+            {mobileNewsletterOpen && (
+              <div className="mobile-newsletter-popup">
+                <div style={{ marginBottom: 12 }}>
+                  <h4 style={{ fontFamily: 'var(--serif)', fontSize: 20, margin: '0 0 4px', color: 'var(--ink)', fontWeight: 400 }}>
+                    The Browsey Newsletter.
+                  </h4>
+                  <p style={{ fontSize: 12.5, color: 'var(--muted)', margin: 0, lineHeight: 1.45 }}>
+                    Handpicked weekly updates on newest tools, side projects, and web design.
+                  </p>
+                </div>
+                {isAlreadySubscribed ? (
+                  <div style={{ padding: '16px 0 8px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+                    <div style={{ width: 44, height: 44, borderRadius: '50%', background: '#10B981', color: '#ffffff', display: 'grid', placeItems: 'center', boxShadow: '0 4px 12px rgba(16,185,129,0.25)' }}>
+                      <Check size={24} />
+                    </div>
+                    <h5 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: 'var(--ink)' }}>You're Subscribed!</h5>
+                    <p style={{ margin: 0, fontSize: 12, color: 'var(--muted)', lineHeight: 1.4 }}>Weekly updates will be sent to <b>{newsletterEmail}</b>.</p>
+                  </div>
+                ) : (
+                  <form onSubmit={(e) => { handleNewsletterSubmit(e); }} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    <input
+                      type="email"
+                      required
+                      placeholder="your@email.com"
+                      value={newsletterEmail}
+                      readOnly={Boolean(user?.email)}
+                      onChange={(e) => !user?.email && setNewsletterEmail(e.target.value)}
+                      style={{
+                        width: '100%', height: 38, borderRadius: 10,
+                        border: '1px solid var(--border)', background: user?.email ? 'var(--subtle)' : 'var(--paper)',
+                        padding: '0 12px', fontSize: 13, color: 'var(--ink)', outline: 'none',
+                        cursor: user?.email ? 'not-allowed' : 'text', opacity: user?.email ? 0.85 : 1,
+                      }}
+                    />
+                    <button
+                      type="submit"
+                      disabled={newsletterLoading}
+                      style={{
+                        height: 36, borderRadius: 10, background: 'var(--ink)', color: 'var(--paper)',
+                        border: 'none', fontSize: 13, fontWeight: 600, cursor: 'pointer',
+                        display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+                      }}
+                    >
+                      {newsletterLoading ? 'Subscribing...' : 'Subscribe Free'}
+                    </button>
+                  </form>
+                )}
+                <div style={{ marginTop: 12, paddingTop: 10, borderTop: '1px solid var(--line)', textAlign: 'center', fontSize: 11.5, color: 'var(--muted)' }}>
+                  Zero spam · Unsubscribe anytime
+                </div>
+              </div>
+            )}
+          </div>
           <button className="theme-btn mobile-theme-btn" onClick={toggleTheme} aria-label="Toggle theme">
             {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
           </button>
@@ -313,8 +284,26 @@ export default function Navbar({ hideAuth = false }) {
 
       {/* MOBILE OVERLAY */}
       {mobileOpen && (
-        <div className="mobile-pop" onClick={(e) => { if (e.target === e.currentTarget) setMobileOpen(false); }}>
+        <div className="mobile-pop">
           <div className="mobile-pop-content">
+            {user ? (
+              <div className="mobile-user-card">
+                <Link to={`/profile/${user.username}`} className="mobile-user-info" onClick={() => setMobileOpen(false)}>
+                  <img src={avatarUrl} alt={user.displayName} className="mobile-user-avatar" />
+                  <div>
+                    <strong>{user.displayName}</strong>
+                    <span>@{user.username}</span>
+                  </div>
+                </Link>
+                <button className="mobile-signout-btn" onClick={() => { logout(); setMobileOpen(false); }}>Sign out</button>
+              </div>
+            ) : (
+              <div className="mobile-auth-row">
+                <button className="outline-button" onClick={() => { openAuthModal('login'); setMobileOpen(false); }}>Sign In</button>
+                <button className="dark-button" onClick={() => { openAuthModal('register'); setMobileOpen(false); }}>Sign Up</button>
+              </div>
+            )}
+
             <button className="mobile-pop-search-btn" onClick={() => { setSearchOpen(true); setMobileOpen(false); }}>
               <Search size={13} /> Search websites...
             </button>
@@ -331,23 +320,6 @@ export default function Navbar({ hideAuth = false }) {
               <Link to="/submit" className="dark-button mobile-submit-btn" onClick={() => setMobileOpen(false)}>
                 Submit a site <Arrow size={12} />
               </Link>
-              {user ? (
-                <div className="mobile-user-card">
-                  <Link to={`/profile/${user.username}`} className="mobile-user-info" onClick={() => setMobileOpen(false)}>
-                    <img src={avatarUrl} alt={user.displayName} className="mobile-user-avatar" />
-                    <div>
-                      <strong>{user.displayName}</strong>
-                      <span>@{user.username}</span>
-                    </div>
-                  </Link>
-                  <button className="mobile-signout-btn" onClick={() => { logout(); setMobileOpen(false); }}>Sign out</button>
-                </div>
-              ) : (
-                <div className="mobile-auth-row">
-                  <button className="outline-button" onClick={() => { openAuthModal('login'); setMobileOpen(false); }}>Sign In</button>
-                  <button className="dark-button" onClick={() => { openAuthModal('register'); setMobileOpen(false); }}>Sign Up</button>
-                </div>
-              )}
             </div>
           </div>
         </div>

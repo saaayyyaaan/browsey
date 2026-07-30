@@ -94,29 +94,6 @@ export default function HomePage() {
       </section>
     )}
 
-    {/* SPONSORED SHOWCASE */}
-    {sponsored.length > 0 && (
-      <section className="content-section" style={{ background: 'var(--card-bg)', border: '1px solid var(--border)', borderRadius: 24, padding: '28px 24px', margin: '36px 0', boxShadow: 'var(--shadow-sm)' }}>
-        <div className="section-heading" style={{ marginBottom: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div>
-            <span className="section-kicker" style={{ color: '#d97706', fontWeight: 700, letterSpacing: '0.08em', fontSize: 10.5 }}>
-              ★ FEATURED SPONSORS
-            </span>
-            <h2 style={{ fontSize: 26, fontFamily: 'var(--serif)', margin: '4px 0 0', color: 'var(--ink)' }}>
-              Promoted <em>listings.</em>
-            </h2>
-          </div>
-          <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 500 }}>
-            Curated sponsored products
-          </span>
-        </div>
-        <div className="site-grid">
-          {sponsored.map(s => (
-            <WebsiteCard key={s.id || s.slug} site={s} />
-          ))}
-        </div>
-      </section>
-    )}
 
     {/* BROWSE BY MOOD */}
     <section className="content-section browse-section">

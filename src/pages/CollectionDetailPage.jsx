@@ -382,30 +382,36 @@ export default function CollectionDetailPage() {
             )}
 
             {/* Creator Byline & Metadata Row */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', fontSize: 13, color: 'var(--muted)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', fontSize: 13, marginTop: 4 }}>
               {creatorUsername ? (
-                <Link to={`/profile/${creatorUsername}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, textDecoration: 'none', color: 'var(--ink)', fontWeight: 600 }}>
+                <Link to={`/profile/${creatorUsername}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, textDecoration: 'none', color: 'var(--ink)', fontWeight: 600, marginRight: 4 }}>
                   {creatorAvatar && <img src={creatorAvatar} alt="" style={{ width: 24, height: 24, borderRadius: '50%', objectFit: 'cover' }} />}
                   <span>{creatorName}</span>
                   {col.creatorVerified && <span style={{ fontSize: 11, color: '#10b981' }}>✓</span>}
                   <span style={{ fontWeight: 400, color: 'var(--muted)', fontSize: 12 }}>@{creatorUsername}</span>
                 </Link>
               ) : (
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: 'var(--ink)', fontWeight: 600 }}>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: 'var(--ink)', fontWeight: 600, marginRight: 4 }}>
                   {creatorAvatar && <img src={creatorAvatar} alt="" style={{ width: 24, height: 24, borderRadius: '50%', objectFit: 'cover' }} />}
                   <span>{creatorName}</span>
                 </div>
               )}
 
-              <span style={{ color: 'var(--border)' }}>•</span>
-              <span><b>{sites.length}</b> {sites.length === 1 ? 'website' : 'websites'}</span>
-              <span style={{ color: 'var(--border)' }}>•</span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Bookmark size={12}/> <b>{formatNumber(col.bookmarkCount || 0)}</b> saves</span>
+              <div className="cd-stat-pill">
+                <Globe size={13} style={{ opacity: 0.75 }} />
+                <span><b>{sites.length}</b> {sites.length === 1 ? 'website' : 'websites'}</span>
+              </div>
+
+              <div className="cd-stat-pill">
+                <Bookmark size={13} style={{ opacity: 0.75 }} />
+                <span><b>{formatNumber(col.bookmarkCount || 0)}</b> saves</span>
+              </div>
+
               {SHOW_VIEW_METRICS && (
-                <>
-                  <span style={{ color: 'var(--border)' }}>•</span>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Eye size={12}/> <b>{formatNumber(col.viewCount || 0)}</b> views</span>
-                </>
+                <div className="cd-stat-pill">
+                  <Eye size={13} style={{ opacity: 0.75 }} />
+                  <span><b>{formatNumber(col.viewCount || 0)}</b> views</span>
+                </div>
               )}
             </div>
           </div>

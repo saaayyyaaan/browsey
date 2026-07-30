@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bookmark, Heart, StarIcon, ArrowUp } from './Icons';
+import { Bookmark, Heart, StarIcon, ArrowUp, CategoryIcon, Tag } from './Icons';
 import { useStore } from '../store';
 import { formatNumber, pricingLabels } from '../data/utils';
 
@@ -173,7 +173,7 @@ export default function WebsiteCard({ site }) {
               onClick={handleLikeClick}
               title={userLiked ? 'Unlike' : 'Like website'}
             >
-              <Heart size={13} filled={userLiked} />
+              <Heart size={13} filled={userLiked} style={{ color: '#ef4444' }} />
             </button>
           </div>
         </div>
@@ -207,12 +207,14 @@ export default function WebsiteCard({ site }) {
               const catKey = typeof c === 'string' ? c : (c?.slug || c?.id || idx);
               return (
                 <span key={catKey} className="site-tag-chip">
-                  {catLabel}
+                  <CategoryIcon category={c} size={12} style={{ opacity: 0.85, flexShrink: 0 }} />
+                  <span>{catLabel}</span>
                 </span>
               );
             })}
             <span className="site-tag-chip pricing">
-              {typeof site.pricing === 'string' ? (pricingLabels[site.pricing] || site.pricing) : 'Free'}
+              <Tag size={11} style={{ opacity: 0.85, flexShrink: 0 }} />
+              <span>{typeof site.pricing === 'string' ? (pricingLabels[site.pricing] || site.pricing) : 'Free'}</span>
             </span>
           </div>
 
@@ -226,10 +228,10 @@ export default function WebsiteCard({ site }) {
 
             <div className="meta-right-stats">
               <span className={`meta-stat-pill ${userLiked ? 'liked' : ''}`} onClick={handleLikeClick} title="Total Likes">
-                <Heart size={11} filled={userLiked} /> {formatNumber(likeCount)}
+                <Heart size={11} filled={userLiked} style={{ color: '#ef4444' }} /> {formatNumber(likeCount)}
               </span>
               <span className={`meta-stat-pill ${saved ? 'saved' : ''}`} onClick={handleSaveClick} title="Total Saves">
-                <Bookmark size={11} filled={saved} /> {formatNumber(site.bookmarkCount || 0)}
+                <Bookmark size={11} filled={saved} style={{ color: 'var(--ink)' }} /> {formatNumber(site.bookmarkCount || 0)}
               </span>
             </div>
           </div>

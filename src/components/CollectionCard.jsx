@@ -1,10 +1,58 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Bookmark, Edit3, Trash2, Globe, Lock } from './Icons';
 import { formatNumber } from '../data/utils';
+import { useStore } from '../store';
+import * as api from '../api';
 
 export default function CollectionCard({ collection, isMyCollection, onEdit, onDelete }) {
   if (!collection) return null;
+
+  const { user, requireVerification } = useStore();
+  const [saved, setSaved] = useState(Boolean(collection.isBookmarked || collection.bookmarked));
+  const [bookmarkCount, setBookmarkCount] = useState(collection.bookmarkCount || 0);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    setSaved(Boolean(collection.isBookmarked || collection.bookmarked));
+    setBookmarkCount(collection.bookmarkCount || 0);
+  }, [collection.isBookmarked, collection.bookmarked, collection.bookmarkCount]);
+
+  async function handleSaveClick(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (saving) return;
+
+    const canProceed = requireVerification('save collection', async () => {
+      await performSave();
+    });
+    if (canProceed) {
+      await performSave();
+    }
+  }
+
+  async function performSave() {
+    setSaving(true);
+    const nextState = !saved;
+    setSaved(nextState);
+    setBookmarkCount(prev => nextState ? prev + 1 : Math.max(0, prev - 1));
+
+    try {
+      const res = await api.toggleCollectionBookmark(collection.id);
+      if (res) {
+        if (typeof res.bookmarkCount === 'number') setBookmarkCount(res.bookmarkCount);
+        if (typeof res.isBookmarked === 'boolean') setSaved(res.isBookmarked);
+      }
+    } catch (err) {
+      console.error('Failed to toggle collection bookmark:', err);
+      // Revert on error
+      setSaved(!nextState);
+      setBookmarkCount(prev => !nextState ? prev + 1 : Math.max(0, prev - 1));
+    } finally {
+      setSaving(false);
+    }
+  }
+
   const siteCount = Array.isArray(collection.websiteSlugs)
     ? collection.websiteSlugs.length
     : (collection.itemCount || collection.websiteCount || 0);
@@ -82,26 +130,30 @@ export default function CollectionCard({ collection, isMyCollection, onEdit, onD
             </span>
           )}
 
-          {/* Bookmark count pill */}
-          <span
-            style={{
-              position: 'absolute',
-              top: 10,
-              right: 10,
-              fontSize: 11,
-              fontWeight: 600,
-              padding: '3px 9px',
-              borderRadius: 14,
-              background: 'rgba(0, 0, 0, 0.65)',
-              color: '#fff',
-              backdropFilter: 'blur(4px)',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 4
-            }}
-          >
-            <Bookmark size={11} /> {formatNumber(collection.bookmarkCount || 0)}
-          </span>
+          {/* Top Right Save Collection Option Button & Count */}
+          <div className="card-top-actions" style={{ position: 'absolute', top: 10, right: 10, zIndex: 5 }} onClick={e => e.stopPropagation()}>
+            <button
+              type="button"
+              className={`card-action-btn ${saved ? 'active-save' : ''}`}
+              onClick={handleSaveClick}
+              title={saved ? 'Unsave collection' : 'Save collection'}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
+                padding: '0 10px',
+                width: 'auto',
+                height: 30,
+                borderRadius: 15,
+                fontSize: 11.5,
+                fontWeight: 600,
+                cursor: 'pointer'
+              }}
+            >
+              <Bookmark size={12} filled={saved} style={{ color: 'var(--ink)' }} />
+              <span>{formatNumber(bookmarkCount)}</span>
+            </button>
+          </div>
         </div>
 
         {/* Card Body */}

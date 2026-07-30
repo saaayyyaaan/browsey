@@ -15,6 +15,7 @@ import CollectionDetailPage from './pages/CollectionDetailPage';
 import CreateCollectionPage from './pages/CreateCollectionPage';
 import TrendingPage from './pages/TrendingPage';
 import WebsiteProfilePage from './pages/WebsiteProfilePage';
+import EditWebsitePage from './pages/EditWebsitePage';
 import SubmitPage from './pages/SubmitPage';
 import AdvertisePage from './pages/AdvertisePage';
 import ProfilePage from './pages/ProfilePage';
@@ -142,6 +143,8 @@ export default function App() {
           <Route path="/collections/:id/edit" element={<CreateCollectionPage />} />
           <Route path="/trending" element={<TrendingPage />} />
           <Route path="/website/:slug" element={<WebsiteProfilePage />} />
+          <Route path="/website/:slug/edit" element={<EditWebsitePage />} />
+          <Route path="/edit-website/:id" element={<EditWebsitePage />} />
           <Route path="/submit" element={<SubmitPage />} />
           <Route path="/advertise" element={<AdvertisePage />} />
           <Route path="/profile/:username" element={<ProfilePage />} />

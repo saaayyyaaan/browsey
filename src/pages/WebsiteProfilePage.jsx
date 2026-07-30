@@ -766,7 +766,7 @@ export default function WebsiteProfilePage() {
               <button
                 type="button"
                 className="outline-button wp-edit-btn"
-                onClick={openEditModal}
+                onClick={() => navigate(`/website/${site.slug || site.id}/edit`)}
                 title="Edit Website"
               >
                 <Edit3 size={13} /> Edit
@@ -1429,7 +1429,7 @@ export default function WebsiteProfilePage() {
               <div>
                 <div className="claim-copy-block">
                   <div className="claim-copy-field">
-                    <div className="claim-copy-label">HOST / NAME</div>
+                    <div className="claim-copy-label">Host / Name</div>
                     <div className="claim-copy-row">
                       <code className="claim-copy-val">@</code>
                       <button type="button" className={`claim-copy-btn ${copiedField === 'txt_host' ? 'copied' : ''}`} onClick={() => copyToClipboard('@', 'txt_host')} title="Copy Host">
@@ -1438,7 +1438,7 @@ export default function WebsiteProfilePage() {
                     </div>
                   </div>
                   <div className="claim-copy-field">
-                    <div className="claim-copy-label">TXT VALUE</div>
+                    <div className="claim-copy-label">TXT Value</div>
                     <div className="claim-copy-row">
                       <code className="claim-copy-val">{claimData.verificationCode}</code>
                       <button type="button" className={`claim-copy-btn ${copiedField === 'txt_val' ? 'copied' : ''}`} onClick={() => copyToClipboard(claimData.verificationCode, 'txt_val')} title="Copy TXT Value">
@@ -1454,7 +1454,7 @@ export default function WebsiteProfilePage() {
               <div>
                 <div className="claim-copy-block">
                   <div className="claim-copy-field">
-                    <div className="claim-copy-label">HOST / SUBDOMAIN</div>
+                    <div className="claim-copy-label">Host / Subdomain</div>
                     <div className="claim-copy-row">
                       <code className="claim-copy-val">browsey-verify</code>
                       <button type="button" className={`claim-copy-btn ${copiedField === 'cname_host' ? 'copied' : ''}`} onClick={() => copyToClipboard('browsey-verify', 'cname_host')} title="Copy Subdomain">
@@ -1463,7 +1463,7 @@ export default function WebsiteProfilePage() {
                     </div>
                   </div>
                   <div className="claim-copy-field">
-                    <div className="claim-copy-label">TARGET</div>
+                    <div className="claim-copy-label">Target</div>
                     <div className="claim-copy-row">
                       <code className="claim-copy-val">verify.browsey.space</code>
                       <button type="button" className={`claim-copy-btn ${copiedField === 'cname_val' ? 'copied' : ''}`} onClick={() => copyToClipboard('verify.browsey.space', 'cname_val')} title="Copy Target">
@@ -1479,7 +1479,7 @@ export default function WebsiteProfilePage() {
               <div>
                 <div className="claim-copy-block">
                   <div className="claim-copy-field">
-                    <div className="claim-copy-label">HTML META TAG SNIPPET</div>
+                    <div className="claim-copy-label">HTML Meta Tag Snippet</div>
                     <div className="claim-copy-row">
                       <code className="claim-copy-val">{claimData.htmlTag?.snippet || `<meta name="browsey-verification" content="${claimData.verificationCode}">`}</code>
                       <button type="button" className={`claim-copy-btn ${copiedField === 'html_snippet' ? 'copied' : ''}`} onClick={() => copyToClipboard(claimData.htmlTag?.snippet || `<meta name="browsey-verification" content="${claimData.verificationCode}">`, 'html_snippet')} title="Copy Snippet">
@@ -1495,7 +1495,7 @@ export default function WebsiteProfilePage() {
               <div>
                 <div className="claim-copy-block">
                   <div className="claim-copy-field">
-                    <div className="claim-copy-label">FILENAME</div>
+                    <div className="claim-copy-label">Filename</div>
                     <div className="claim-copy-row">
                       <code className="claim-copy-val">{claimData.htmlFile?.filename || `${claimData.verificationCode}.html`}</code>
                       <button type="button" className={`claim-copy-btn ${copiedField === 'file_name' ? 'copied' : ''}`} onClick={() => copyToClipboard(claimData.htmlFile?.filename || `${claimData.verificationCode}.html`, 'file_name')} title="Copy Filename">
@@ -1504,7 +1504,7 @@ export default function WebsiteProfilePage() {
                     </div>
                   </div>
                   <div className="claim-copy-field">
-                    <div className="claim-copy-label">FILE CONTENT</div>
+                    <div className="claim-copy-label">File Content</div>
                     <div className="claim-copy-row">
                       <code className="claim-copy-val">{claimData.htmlFile?.content || `browsey-site-verification: ${claimData.verificationCode}`}</code>
                       <button type="button" className={`claim-copy-btn ${copiedField === 'file_val' ? 'copied' : ''}`} onClick={() => copyToClipboard(claimData.htmlFile?.content || `browsey-site-verification: ${claimData.verificationCode}`, 'file_val')} title="Copy File Content">
@@ -1545,304 +1545,7 @@ export default function WebsiteProfilePage() {
         </div>
       )}
 
-      {editModalOpen && (
-        <div className="modal-backdrop" onClick={() => setEditModalOpen(false)}>
-          <div
-            className="modal-content claim-modal edit-website-modal"
-            onClick={e => e.stopPropagation()}
-          >
-            <button className="modal-close" onClick={() => setEditModalOpen(false)} aria-label="Close"><X size={16} /></button>
-            <span style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--muted)', display: 'block', marginBottom: 2 }}>
-              EDIT DIRECTORY ENTRY
-            </span>
-            <h2 className="claim-modal-title" style={{ fontFamily: 'var(--serif)', fontSize: 28, fontWeight: 400, margin: '0 0 20px', color: 'var(--ink)', lineHeight: 1.15 }}>
-              Edit website <em>listing.</em>
-            </h2>
-            
-            <form onSubmit={handleSaveWebsiteEdits} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-              {/* Website Logo / Icon */}
-              <div className="sp-field-group">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                  <span className="sp-label" style={{ margin: 0 }}>WEBSITE LOGO</span>
-                  <span style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 500 }}>1:1 Aspect Ratio (Square)</span>
-                </div>
-                <div
-                  className="sp-cover-box sp-logo-box"
-                  onClick={() => logoInputRef.current?.click()}
-                  style={{
-                    cursor: 'pointer',
-                    width: 80,
-                    height: 80,
-                    background: 'var(--card-bg)',
-                    borderRadius: 14,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    border: '1px dashed var(--border)',
-                    position: 'relative',
-                    overflow: 'hidden'
-                  }}
-                >
-                  {editFavicon ? (
-                    <>
-                      <img src={editFavicon} alt="Logo" style={{ width: '100%', height: '100%', objectFit: 'cover', background: 'var(--card-bg)' }} />
-                      <button
-                        type="button"
-                        onClick={(e) => { e.stopPropagation(); setEditFavicon(''); }}
-                        style={{
-                          position: 'absolute',
-                          top: 5,
-                          right: 5,
-                          background: 'rgba(0,0,0,0.65)',
-                          color: '#fff',
-                          border: 'none',
-                          borderRadius: '50%',
-                          width: 20,
-                          height: 20,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          cursor: 'pointer'
-                        }}
-                        title="Remove logo"
-                      >
-                        <X size={12} />
-                      </button>
-                    </>
-                  ) : (
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, color: 'var(--muted)', fontSize: 11 }}>
-                      <Upload size={16} />
-                      <span>Logo</span>
-                    </div>
-                  )}
-                  <input type="file" ref={logoInputRef} onChange={handleLogoFileSelect} accept="image/*" style={{ display: 'none' }} />
-                </div>
-              </div>
 
-              {/* Cover Art */}
-              <div className="sp-field-group">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                  <span className="sp-label" style={{ margin: 0 }}>COVER ART</span>
-                  <span style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 500 }}>3:1 Aspect Ratio (e.g. 1200x400)</span>
-                </div>
-                <div className="sp-cover-box sp-cover-art-box" onClick={() => coverInputRef.current?.click()} style={{ cursor: 'pointer', height: 110, background: 'var(--card-bg)', borderRadius: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px dashed var(--border)', position: 'relative', overflow: 'hidden' }}>
-                  {editCover ? (
-                    <>
-                      <img src={editCover} alt="Cover" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                      <button
-                        type="button"
-                        onClick={(e) => { e.stopPropagation(); setEditCover(''); }}
-                        style={{ position: 'absolute', top: 8, right: 8, background: 'rgba(0,0,0,0.65)', color: '#fff', border: 'none', borderRadius: '50%', width: 22, height: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
-                        title="Remove cover art"
-                      >
-                        <X size={13} />
-                      </button>
-                    </>
-                  ) : (
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, color: 'var(--muted)', fontSize: 12 }}>
-                      <Upload size={16} />
-                      <span>Click to upload cover art</span>
-                    </div>
-                  )}
-                  <input type="file" ref={coverInputRef} onChange={handleCoverFileSelect} accept="image/*" style={{ display: 'none' }} />
-                </div>
-              </div>
-
-              {/* Website Name */}
-              <div className="sp-field-group">
-                <span className="sp-label">WEBSITE NAME</span>
-                <input type="text" value={editName} onChange={e => setEditName(e.target.value)} className="sp-input" style={{ background: 'var(--card-bg)', border: '1px solid var(--border)', color: 'var(--ink)' }} required />
-              </div>
-
-              {/* Custom Page URL Slug */}
-              <div className="sp-field-group">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                  <span className="sp-label" style={{ margin: 0 }}>CUSTOM PAGE URL SLUG</span>
-                  {slugChecking && <span style={{ fontSize: 11, color: 'var(--muted)' }}>Checking availability...</span>}
-                  {!slugChecking && slugStatus && (
-                    <span style={{ fontSize: 11, fontWeight: 600, color: slugStatus.available ? '#10b981' : '#ef4444' }}>
-                      {slugStatus.available ? '✓ ' + slugStatus.message : '✕ ' + slugStatus.message}
-                    </span>
-                  )}
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', background: 'var(--card-bg)', border: `1px solid ${slugStatus ? (slugStatus.available ? '#10b981' : '#ef4444') : 'var(--border)'}`, borderRadius: 14, overflow: 'hidden', paddingLeft: 12 }}>
-                  <span style={{ fontSize: 12.5, color: 'var(--muted)', fontWeight: 500, whiteSpace: 'nowrap', userSelect: 'none' }}>
-                    browsey.io/website/
-                  </span>
-                  <input
-                    type="text"
-                    value={editSlug}
-                    onChange={e => handleSlugChange(e.target.value)}
-                    placeholder="my-custom-slug"
-                    className="sp-input"
-                    style={{ border: 'none', background: 'transparent', paddingLeft: 4, flex: 1, color: 'var(--ink)' }}
-                    required
-                  />
-                </div>
-              </div>
-
-              {/* Category (CustomSelect UI) */}
-              <div className="sp-field-group">
-                <span className="sp-label">CATEGORY</span>
-                <CustomSelect
-                  value={editCategoryId}
-                  onChange={val => setEditCategoryId(val)}
-                  options={[
-                    { value: '', label: '-- Select Category --' },
-                    ...categoriesList.map(c => ({ value: c.id || c.slug, label: c.name }))
-                  ]}
-                  height={40}
-                  fontSize={13}
-                  background="var(--card-bg)"
-                />
-              </div>
-
-              {/* Description */}
-              <div className="sp-field-group">
-                <span className="sp-label">DESCRIPTION</span>
-                <textarea value={editDescription} onChange={e => setEditDescription(e.target.value)} className="sp-textarea" rows={3} style={{ background: 'var(--card-bg)', border: '1px solid var(--border)', color: 'var(--ink)' }} />
-              </div>
-
-              {/* SEO Tags (Comma separated, Max 5) */}
-              <div className="sp-field-group">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                  <span className="sp-label" style={{ margin: 0 }}>SEO TAGS</span>
-                  <span style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 500 }}>Comma separated (Max 5 tags)</span>
-                </div>
-                <input
-                  type="text"
-                  value={editTagsInput}
-                  onChange={e => setEditTagsInput(e.target.value)}
-                  placeholder="e.g. design, ai, developer-tools, portfolio, open-source"
-                  className="sp-input"
-                  style={{ background: 'var(--card-bg)', border: '1px solid var(--border)', color: 'var(--ink)' }}
-                />
-                {editTagsInput.trim() && (
-                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
-                    {editTagsInput.split(',').map(t => t.trim().toLowerCase().replace(/^#/, '')).filter(Boolean).slice(0, 5).map((tag, idx) => (
-                      <span key={idx} style={{ fontSize: 11.5, padding: '3px 10px', borderRadius: 14, background: 'var(--card-bg)', border: '1px solid var(--border)', color: 'var(--ink)', fontWeight: 500 }}>
-                        #{tag}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* Screenshots Gallery (Max 5, 5MB Max each) */}
-              <div className="sp-field-group">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                  <span className="sp-label" style={{ margin: 0 }}>SCREENSHOTS</span>
-                  <span style={{ fontSize: 11, color: 'var(--muted)' }}>Max 5 images (5MB max each)</span>
-                </div>
-                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-                  {editScreenshots.map((url, idx) => (
-                    <div key={idx} style={{ position: 'relative', width: 72, height: 48, borderRadius: 8, overflow: 'hidden', border: '1px solid var(--border)' }}>
-                      <img src={url} alt={`Screenshot ${idx + 1}`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                      <button
-                        type="button"
-                        onClick={() => setEditScreenshots(prev => prev.filter((_, i) => i !== idx))}
-                        style={{ position: 'absolute', top: 3, right: 3, background: 'rgba(0,0,0,0.65)', color: '#fff', border: 'none', borderRadius: '50%', width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
-                        title="Remove screenshot"
-                      >
-                        <X size={11} />
-                      </button>
-                    </div>
-                  ))}
-                  {editScreenshots.length < 5 && (
-                    <div
-                      onClick={() => screenshotInputRef.current?.click()}
-                      style={{ width: 72, height: 48, borderRadius: 8, border: '1px dashed var(--border)', background: 'var(--card-bg)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'var(--muted)' }}
-                    >
-                      <Plus size={16} />
-                      <span style={{ fontSize: 9.5, fontWeight: 500, marginTop: 2 }}>Add</span>
-                    </div>
-                  )}
-                  <input
-                    type="file"
-                    ref={screenshotInputRef}
-                    onChange={handleScreenshotFileSelect}
-                    accept="image/*"
-                    multiple
-                    style={{ display: 'none' }}
-                  />
-                </div>
-              </div>
-
-              {/* Demo Video URL (YouTube, Vimeo, Loom) */}
-              <div className="sp-field-group">
-                <span className="sp-label">DEMO VIDEO URL (YOUTUBE, VIMEO, LOOM)</span>
-                <input
-                  type="url"
-                  value={editDemoVideo}
-                  onChange={e => setEditDemoVideo(e.target.value)}
-                  placeholder="https://www.youtube.com/watch?v=... or https://loom.com/share/..."
-                  className="sp-input"
-                  style={{ fontSize: 12.5, background: 'var(--card-bg)', border: '1px solid var(--border)', color: 'var(--ink)' }}
-                />
-              </div>
-
-              {/* Social Links */}
-              <div className="sp-field-group">
-                <span className="sp-label">SOCIAL LINKS</span>
-                <div className="wp-edit-form-row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                  <input
-                    type="text"
-                    placeholder="X / Twitter URL"
-                    value={editSocials.twitter}
-                    onChange={e => setEditSocials(s => ({ ...s, twitter: e.target.value }))}
-                    className="sp-input"
-                    style={{ fontSize: 12, background: 'var(--card-bg)', border: '1px solid var(--border)', color: 'var(--ink)' }}
-                  />
-                  <input
-                    type="text"
-                    placeholder="GitHub URL"
-                    value={editSocials.github}
-                    onChange={e => setEditSocials(s => ({ ...s, github: e.target.value }))}
-                    className="sp-input"
-                    style={{ fontSize: 12, background: 'var(--card-bg)', border: '1px solid var(--border)', color: 'var(--ink)' }}
-                  />
-                  <input
-                    type="text"
-                    placeholder="Discord URL"
-                    value={editSocials.discord}
-                    onChange={e => setEditSocials(s => ({ ...s, discord: e.target.value }))}
-                    className="sp-input"
-                    style={{ fontSize: 12, background: 'var(--card-bg)', border: '1px solid var(--border)', color: 'var(--ink)' }}
-                  />
-                  <input
-                    type="text"
-                    placeholder="LinkedIn URL"
-                    value={editSocials.linkedin}
-                    onChange={e => setEditSocials(s => ({ ...s, linkedin: e.target.value }))}
-                    className="sp-input"
-                    style={{ fontSize: 12, background: 'var(--card-bg)', border: '1px solid var(--border)', color: 'var(--ink)' }}
-                  />
-                </div>
-              </div>
-
-              {/* Compact Modal Action Buttons */}
-              <div className="claim-modal-actions" style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 12 }}>
-                <button
-                  type="button"
-                  className="outline-button"
-                  onClick={() => setEditModalOpen(false)}
-                  style={{ height: 34, padding: '0 16px', borderRadius: 18, fontSize: 12.5, fontWeight: 500 }}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="dark-button"
-                  disabled={savingEdit}
-                  style={{ height: 34, padding: '0 18px', borderRadius: 18, fontSize: 12.5, fontWeight: 600 }}
-                >
-                  {savingEdit ? 'Saving...' : 'Save Changes'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
 
       {cropModal.open && (
         <ImageCropModal
