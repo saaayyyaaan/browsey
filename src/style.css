@@ -15434,56 +15434,21 @@ a.ep-cancel-minimal:hover,
   color: #ffffff !important;
 }
 
-/* Card Top Action Buttons (Save & Like overlay with numbers) */
-.card-top-actions {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  gap: 6px;
+/* ============================================================
+   COLLECTION CARD WEBSITE NUMBER TAG (#f7f7f4 FOR LIGHT THEME ONLY)
+   ============================================================ */
+.cc-website-count-tag {
+  padding: 2px 8px;
+  border-radius: 12px;
+  background: #f7f7f4 !important;
+  border: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--ink);
+  font-weight: 500;
 }
 
-.card-action-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 0 11px;
-  height: 29px;
-  border-radius: 15px;
-  background: #ffffff;
-  color: #111110;
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-  transition: all 0.15s ease;
-  line-height: 1;
-}
-
-.card-action-btn svg {
-  flex-shrink: 0;
-  display: block;
-}
-
-.card-action-btn:hover {
-  transform: translateY(-1px);
-  background: #ffffff;
-  border-color: rgba(0, 0, 0, 0.25);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
-}
-
-[data-theme="dark"] .card-action-btn {
-  background: #1c1c1a;
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
-}
-
-[data-theme="dark"] .card-action-btn:hover {
-  background: #252523;
-  border-color: rgba(255, 255, 255, 0.3);
+[data-theme="dark"] .cc-website-count-tag {
+  background: var(--subtle) !important;
+  border-color: var(--border);
+  color: var(--ink);
 }

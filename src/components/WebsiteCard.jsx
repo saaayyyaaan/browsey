@@ -168,28 +168,6 @@ export default function WebsiteCard({ site }) {
               View Profile <ArrowUp size={11} />
             </span>
           </div>
-
-          {/* Top Right Quick Actions (Save & Like overlay buttons with numbers) */}
-          <div className="card-top-actions" onClick={e => e.stopPropagation()}>
-            <button
-              type="button"
-              className={`card-action-btn ${saved ? 'active-save' : ''}`}
-              onClick={handleSaveClick}
-              title={saved ? 'Remove bookmark' : 'Save website'}
-            >
-              <Bookmark size={13} filled={saved} style={{ color: 'var(--ink)' }} />
-              <span>{formatNumber(bookmarkCount)}</span>
-            </button>
-            <button
-              type="button"
-              className={`card-action-btn ${userLiked ? 'active-heart' : ''}`}
-              onClick={handleLikeClick}
-              title={userLiked ? 'Unlike' : 'Like website'}
-            >
-              <Heart size={13} filled={userLiked} style={{ color: '#ef4444' }} />
-              <span>{formatNumber(likeCount)}</span>
-            </button>
-          </div>
         </div>
 
         {/* Card Content Info */}
@@ -232,13 +210,22 @@ export default function WebsiteCard({ site }) {
             </span>
           </div>
 
-          {/* Meta Bar (Ratings) */}
+          {/* Meta Bar (Ratings, Likes, Bookmarks) */}
           <div className="site-meta-row">
             <span className="meta-item rating">
               <StarIcon size={12} filled style={{ color: 'var(--ink)' }} />
               <b>{ratingValue.toFixed(1)}</b>
               <small>({site.reviewCount || 0})</small>
             </span>
+
+            <div className="meta-right-stats">
+              <span className={`meta-stat-pill ${userLiked ? 'liked' : ''}`} onClick={handleLikeClick} title={userLiked ? 'Unlike' : 'Like website'}>
+                <Heart size={11} filled={userLiked} style={{ color: '#ef4444' }} /> {formatNumber(likeCount)}
+              </span>
+              <span className={`meta-stat-pill ${saved ? 'saved' : ''}`} onClick={handleSaveClick} title={saved ? 'Remove bookmark' : 'Save website'}>
+                <Bookmark size={11} filled={saved} style={{ color: 'var(--ink)' }} /> {formatNumber(bookmarkCount)}
+              </span>
+            </div>
           </div>
         </div>
       </Link>
