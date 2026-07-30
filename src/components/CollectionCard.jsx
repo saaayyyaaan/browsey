@@ -177,7 +177,8 @@ export default function CollectionCard({ collection, isMyCollection, onEdit, onD
           <div className="cc-card-footer" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 10, marginTop: 'auto', borderTop: '1px solid var(--border)', fontSize: 12, color: 'var(--muted)' }}>
             <span style={{ fontWeight: 600, color: 'var(--ink)' }}>{creatorName}</span>
             <span className="cc-website-count-tag" style={{ marginRight: isMyCollection ? 64 : 0 }}>
-              {siteCount} {siteCount === 1 ? 'website' : 'websites'}
+              <Globe size={11} style={{ opacity: 0.85, flexShrink: 0 }} />
+              <span>{siteCount} {siteCount === 1 ? 'website' : 'websites'}</span>
             </span>
           </div>
         </div>

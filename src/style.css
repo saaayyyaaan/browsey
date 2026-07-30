@@ -15435,20 +15435,32 @@ a.ep-cancel-minimal:hover,
 }
 
 /* ============================================================
-   COLLECTION CARD WEBSITE NUMBER TAG (#f7f7f4 FOR LIGHT THEME ONLY)
+   COLLECTION BADGES & STAT PILLS (#f7f7f4 FOR LIGHT THEME ONLY)
    ============================================================ */
-.cc-website-count-tag {
-  padding: 2px 8px;
-  border-radius: 12px;
+.cc-website-count-tag,
+.cd-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: 9999px;
   background: #f7f7f4 !important;
-  border: 1px solid var(--border);
-  font-size: 11px;
-  color: var(--ink);
+  border: 1px solid var(--line) !important;
+  font-size: 12px;
+  color: var(--ink) !important;
   font-weight: 500;
+  box-shadow: none !important;
 }
 
-[data-theme="dark"] .cc-website-count-tag {
+.cc-website-count-tag {
+  padding: 3px 9px;
+  border-radius: 12px;
+  font-size: 11px;
+}
+
+[data-theme="dark"] .cc-website-count-tag,
+[data-theme="dark"] .cd-stat-pill {
   background: var(--subtle) !important;
-  border-color: var(--border);
-  color: var(--ink);
+  border-color: var(--border) !important;
+  color: var(--ink) !important;
 }
