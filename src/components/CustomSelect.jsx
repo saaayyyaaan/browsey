@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ChevronDown, Check } from './Icons';
 
-export default function CustomSelect({ value, onChange, options = [], placeholder = 'Select an option', height = '50px', fontSize = '14.5px', background = 'var(--card)' }) {
+export default function CustomSelect({ value, onChange, options = [], placeholder = 'Select an option', height = '48px', fontSize = '13.5px', background = 'var(--card)' }) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef(null);
 
@@ -44,7 +44,7 @@ export default function CustomSelect({ value, onChange, options = [], placeholde
           boxShadow: isOpen ? '0 0 0 3px rgba(0,0,0,0.06)' : 'none',
         }}
       >
-        <span style={{ fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        <span style={{ fontWeight: 400, fontSize: fontSize, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {selectedLabel}
         </span>
         <ChevronDown
@@ -103,8 +103,8 @@ export default function CustomSelect({ value, onChange, options = [], placeholde
                   border: 'none',
                   background: isSelected ? 'var(--subtle)' : 'transparent',
                   color: 'var(--ink)',
-                  fontSize: fontSize || '14px',
-                  fontWeight: isSelected ? 600 : 400,
+                  fontSize: fontSize || '13.5px',
+                  fontWeight: isSelected ? 500 : 400,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',

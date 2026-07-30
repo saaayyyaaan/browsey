@@ -15493,3 +15493,26 @@ a.ep-cancel-minimal:hover,
   background: #1a1a18 !important;
   color: var(--ink) !important;
 }
+
+/* ============================================================
+   CUSTOM SELECT DROPDOWN TYPOGRAPHY MATCHING FORM INPUTS (13.5px)
+   ============================================================ */
+.custom-select-trigger,
+.custom-select-item {
+  font-family: var(--sans) !important;
+  font-size: 13.5px !important;
+}
+
+.custom-select-trigger span {
+  font-size: 13.5px !important;
+  font-weight: 400 !important;
+}
+
+.custom-select-item span {
+  font-size: 13.5px !important;
+  font-weight: 400 !important;
+}
+
+.custom-select-item.is-selected span {
+  font-weight: 500 !important;
+}

@@ -521,8 +521,8 @@ export default function EditWebsitePage() {
                 { value: '', label: '-- Select Category --' },
                 ...categoriesList.map(c => ({ value: c.id || c.slug, label: c.name }))
               ]}
-              height="50px"
-              fontSize="14.5px"
+              height="48px"
+              fontSize="13.5px"
             />
           </div>
 
@@ -566,8 +566,8 @@ export default function EditWebsitePage() {
               onChange={val => setEditPricing(val)}
               options={PRICING_OPTIONS}
               placeholder="Select pricing model"
-              height="50px"
-              fontSize="14.5px"
+              height="48px"
+              fontSize="13.5px"
             />
           </div>
 
