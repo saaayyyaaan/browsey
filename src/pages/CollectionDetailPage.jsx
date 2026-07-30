@@ -42,7 +42,7 @@ export default function CollectionDetailPage() {
   useEffect(() => {
     let isMounted = true;
     async function loadCollection() {
-      setLoading(true);
+      if (!col) setLoading(true);
       setErrorMsg(null);
       try {
         const cData = await api.getCollectionById(id);
@@ -87,7 +87,7 @@ export default function CollectionDetailPage() {
     }
     loadCollection();
     return () => { isMounted = false; };
-  }, [id, user]);
+  }, [id, user?.id]);
 
   async function handleToggleVisibility() {
     if (!col) return;

@@ -45,7 +45,7 @@ export default function CollectionsPage() {
   }, [searchParams]);
 
   function loadData() {
-    setLoading(true);
+    if (publicCollections.length === 0) setLoading(true);
     // Load public collections with filters
     api.getPublicCollections({ search: searchVal, tag: selectedTag, sort: sortBy, limit: 50 })
       .then(cols => setPublicCollections(cols || []))
@@ -82,7 +82,7 @@ export default function CollectionsPage() {
 
   useEffect(() => {
     loadData();
-  }, [user, searchVal, selectedTag, sortBy]);
+  }, [user?.id, searchVal, selectedTag, sortBy]);
 
   const [deleteModal, setDeleteModal] = useState({ open: false, type: '', id: null, title: '' });
 

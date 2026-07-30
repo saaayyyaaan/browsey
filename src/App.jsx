@@ -91,7 +91,8 @@ export default function App() {
     if ('BroadcastChannel' in window) {
       try {
         channel = new BroadcastChannel('browsey_cross_tab_channel');
-        channel.onmessage = () => {
+        channel.onmessage = (evt) => {
+          if (evt.data?.type === 'THEME_CHANGE') return;
           syncFromStorage();
         };
       } catch (e) {}
