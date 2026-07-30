@@ -15485,11 +15485,11 @@ a.ep-cancel-minimal:hover,
 }
 
 [data-theme="dark"] .review-reply-form {
-  background: var(--subtle) !important;
+  background: #111110 !important;
   border-color: var(--border) !important;
 }
 
 [data-theme="dark"] .review-reply-form .review-reply-textarea {
-  background: var(--card-bg) !important;
+  background: #1a1a18 !important;
   color: var(--ink) !important;
 }
