@@ -9676,7 +9676,7 @@ a.ep-cancel-minimal:hover,
 .ep-save-minimal {
   height: 40px;
   padding: 0 24px;
-  border-radius: 9999px;
+  border-radius: 0 !important;
   border: none;
   background: #000000;
   color: #ffffff;
@@ -9704,7 +9704,7 @@ a.ep-cancel-minimal:hover,
   color: #ef4444;
   cursor: pointer;
   padding: 8px 16px;
-  border-radius: 9999px;
+  border-radius: 0 !important;
   transition: background .15s ease, opacity .15s ease;
 }
 
@@ -19320,6 +19320,30 @@ body {
   left: 25%;
   background: radial-gradient(circle, rgba(255, 255, 255, 0.06), transparent 70%);
   animation: heroOrbDrift1 20s ease-in-out infinite;
+}
+
+/* ============================================================
+   SETTINGS PAGES (EDIT PROFILE & ACCOUNT SETTINGS) — SHARP 0PX BUTTONS
+   ============================================================ */
+.ep-page button,
+.ep-page a.button,
+.ep-page .ep-save-minimal,
+.ep-page .ep-cancel-minimal,
+.ep-page .ep-add-link-minimal,
+.ep-page .ep-tab,
+.ep-page .as-btn-danger-link,
+.ep-page .as-btn-danger,
+.ep-save-minimal,
+.ep-cancel-minimal,
+.ep-add-link-minimal,
+.as-btn-danger-link,
+.as-btn-danger,
+.as-row-minimal button,
+.as-submit-row button,
+.ep-footer-minimal button,
+.ep-footer-minimal a,
+.ep-social-remove-minimal {
+  border-radius: 0 !important;
 }
 
 
