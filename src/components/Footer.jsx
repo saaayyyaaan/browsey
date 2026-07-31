@@ -1,7 +1,10 @@
+'use client';
+
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../compat/router';
 import { Logo, Arrow, Check } from './Icons';
 import { useStore } from '../store';
+
 import * as api from '../api';
 
 export default function Footer() {

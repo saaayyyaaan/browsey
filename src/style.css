@@ -958,6 +958,8 @@ textarea::placeholder {
   color: #000000 !important;
   border-radius: 0 !important;
 }
+
+html[data-theme="dark"] .claim-method-tab.active {
   background: #1f1f1f !important;
   color: #ffffff !important;
   border-radius: 0 !important;

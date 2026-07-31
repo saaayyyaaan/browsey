@@ -1,6 +1,9 @@
+'use client';
+
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../compat/router';
 import { useStore } from '../store';
+
 import * as api from '../api';
 import { Logo, Spark } from './Icons';
 import { startAuthentication } from '@simplewebauthn/browser';

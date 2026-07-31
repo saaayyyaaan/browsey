@@ -1,6 +1,9 @@
+'use client';
+
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../compat/router';
 import { StarIcon, Heart, Chat, Check, Trash2 } from './Icons';
+
 import { getInitialAvatar } from '../data/utils';
 
 function formatDate(dateStr) {

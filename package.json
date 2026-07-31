@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "concurrently \"node --watch server/index.js\" \"vite --host 0.0.0.0\"",
-    "build": "vite",
-    "preview": "vite --host 0.0.0.0",
+    "dev": "concurrently \"node --watch server/index.js\" \"next dev\"",
+    "build": "next build",
+    "start": "next start",
     "db:generate": "npx drizzle-kit generate",
     "db:migrate": "node server/db/migrate.js",
     "db:seed": "node server/db/seed.js",
@@ -14,10 +14,8 @@
     "server": "node server/index.js"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^6.0.3",
     "concurrently": "^10.0.3",
-    "drizzle-kit": "^0.31.10",
-    "vite": "latest"
+    "drizzle-kit": "^0.31.10"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1092.0",
@@ -28,15 +26,16 @@
     "bcryptjs": "^3.0.3",
     "dotenv": "^17.4.2",
     "drizzle-orm": "^0.45.2",
+    "eslint-config-next": "^16.2.12",
     "framer-motion": "^12.43.0",
     "hono": "^4.12.31",
     "jsonwebtoken": "^9.0.3",
+    "next": "^16.2.12",
     "nodemailer": "^9.0.3",
     "otplib": "^13.4.1",
     "qrcode": "^1.5.4",
     "react": "latest",
     "react-dom": "latest",
-    "react-router-dom": "^7.18.1",
     "resend": "^6.18.0",
     "zustand": "^5.0.14"
   }

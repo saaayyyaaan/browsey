@@ -1,6 +1,9 @@
+'use client';
+
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '../compat/router';
 import { Search, Arrow, X, CategoryIcon } from './Icons';
+
 import { useStore } from '../store';
 import * as api from '../api';
 import { getInitialAvatar } from '../data/utils';

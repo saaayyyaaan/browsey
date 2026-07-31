@@ -1,6 +1,9 @@
+'use client';
+
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../compat/router';
 import { Bookmark, Heart, StarIcon, ArrowUp, CategoryIcon, Tag } from './Icons';
+
 import { useStore } from '../store';
 import { formatNumber, pricingLabels } from '../data/utils';
 

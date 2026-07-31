@@ -1,5 +1,7 @@
+'use client';
+
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../compat/router';
 import { Bookmark, Edit3, Trash2, Globe, Lock } from './Icons';
 import { formatNumber } from '../data/utils';
 import { useStore } from '../store';

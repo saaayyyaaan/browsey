@@ -1,7 +1,10 @@
+'use client';
+
 import React, { useState, useEffect, useRef } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from '../compat/router';
 import { Logo, Search, Arrow, Moon, Sun, Mail, Check, Menu, X } from './Icons';
 import { useStore } from '../store';
+
 import { getInitialAvatar } from '../data/utils';
 import * as api from '../api';
 
@@ -38,18 +41,10 @@ export default function Navbar({ hideAuth = false }) {
 
   useEffect(() => {
     const h = () => {
-      // On homepage, navbar becomes solid only after scrolling past the hero
-      const isHome = document.body.classList.contains('is-home');
-      if (isHome) {
-        const hero = document.querySelector('.hero-ss, .hero-skeleton');
-        const threshold = hero ? hero.offsetHeight - 80 : 300;
-        setScrolled(window.scrollY > threshold);
-      } else {
-        setScrolled(window.scrollY > 20);
-      }
+      setScrolled(window.scrollY > 20);
     };
     window.addEventListener('scroll', h, { passive: true });
-    h(); // run once on mount
+    h();
     return () => window.removeEventListener('scroll', h);
   }, [location.pathname]);
 
