@@ -18935,4 +18935,136 @@ body.is-home .hero-skeleton {
   }
 }
 
+/* ============================================================
+   HOME PAGE — RESPONSIVE & UI POLISH
+   ============================================================ */
+
+/* Hero trust strip */
+.hero-banner__trust {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 34px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.4);
+  animation: heroFadeUp 0.7s ease both;
+  animation-delay: 0.5s;
+}
+
+.hero-banner__trust-dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* Hero scroll cue */
+@keyframes heroScrollCue {
+  0% { transform: translateY(-100%); }
+  60% { transform: translateY(100%); }
+  100% { transform: translateY(100%); }
+}
+
+.hero-banner__scroll-cue {
+  position: relative;
+  z-index: 2;
+  width: 1px;
+  height: 44px;
+  margin: 20px auto 0;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.hero-banner__scroll-line {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent, #ffffff);
+  animation: heroScrollCue 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Section headings — fluid on all screens */
+.home-page .section-heading {
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.home-page .section-heading h2 {
+  font-size: clamp(30px, 5vw, 44px);
+  letter-spacing: -1.8px;
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .home-page .content-section {
+    padding: 48px 28px;
+  }
+  .home-page .site-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+  .home-page .collection-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .home-page .content-section {
+    padding: 36px 18px;
+  }
+  .home-page .site-grid,
+  .home-page .collection-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px;
+  }
+  .home-page .text-link {
+    font-size: 12px;
+  }
+}
+
+/* Editorial CTA card — stack on smaller screens */
+@media (max-width: 900px) {
+  .home-page .editorial-submit-card {
+    grid-template-columns: 1fr !important;
+    padding: 32px 24px;
+    gap: 28px;
+  }
+  .home-page .editorial-submit-visual {
+    display: flex;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .home-page .editorial-submit-card {
+    padding: 26px 18px;
+  }
+  .home-page .editorial-submit-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .home-page .editorial-submit-btn {
+    justify-content: center;
+  }
+  .hero-banner__trust {
+    gap: 8px;
+    font-size: 9.5px;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .hero-banner__trust {
+    animation: none;
+  }
+  .hero-banner__scroll-line {
+    animation: none;
+  }
+}
+
 

@@ -65,6 +65,20 @@ export default function HeroBanner() {
             <Link to="/explore" className="hero-banner__tag-link">Hidden gems</Link>
           </div>
         </div>
+
+        {/* Trust strip */}
+        <div className="hero-banner__trust">
+          <span>Hand-curated daily</span>
+          <span className="hero-banner__trust-dot" />
+          <span>Do-follow backlinks</span>
+          <span className="hero-banner__trust-dot" />
+          <span>Free to submit</span>
+        </div>
+      </div>
+
+      {/* Scroll cue */}
+      <div className="hero-banner__scroll-cue" aria-hidden="true">
+        <span className="hero-banner__scroll-line" />
       </div>
     </section>
   );
