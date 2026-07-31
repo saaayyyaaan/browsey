@@ -1,22 +1,18 @@
 'use client';
 
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { Link } from '../compat/router';
 import { Search } from './Icons';
 import { useStore } from '../store';
-import Particles, { initParticlesEngine } from '@tsparticles/react';
+import Particles, { ParticlesProvider } from '@tsparticles/react';
 import { loadSlim } from '@tsparticles/slim';
+
+const initParticles = async (engine) => {
+  await loadSlim(engine);
+};
 
 export default function HeroBanner() {
   const { setSearchOpen } = useStore();
-  const [particlesReady, setParticlesReady] = useState(false);
-
-  // Init tsparticles engine once (slim bundle keeps it light)
-  useEffect(() => {
-    initParticlesEngine(async (engine) => {
-      await loadSlim(engine);
-    }).then(() => setParticlesReady(true));
-  }, []);
 
   // Subtle monochrome starfield with mouse parallax
   const particlesOptions = useMemo(() => ({
@@ -55,13 +51,13 @@ export default function HeroBanner() {
       <div className="hero-banner__grid" />
       <div className="hero-banner__orb hero-banner__orb--1" />
       <div className="hero-banner__orb hero-banner__orb--2" />
-      {particlesReady && (
+      <ParticlesProvider init={initParticles}>
         <Particles
           id="hero-particles"
           className="hero-banner__particles"
           options={particlesOptions}
         />
-      )}
+      </ParticlesProvider>
       <div className="hero-banner__noise" />
 
       <div className="hero-banner__content">
