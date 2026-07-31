@@ -36,7 +36,19 @@ export default function HeroBanner() {
 
         {/* Search Bar with sharp corners and ⌘K badge */}
         <div className="hero-banner__search-container">
-          <div className="hero-banner__search-bar" onClick={() => setSearchOpen(true)}>
+          <div
+            className="hero-banner__search-bar"
+            role="button"
+            tabIndex={0}
+            aria-label="Search remarkable websites"
+            onClick={() => setSearchOpen(true)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setSearchOpen(true);
+              }
+            }}
+          >
             <Search size={18} className="hero-banner__search-icon" />
             <span className="hero-banner__search-placeholder">Search remarkable websites</span>
             <kbd className="hero-banner__search-shortcut">⌘K</kbd>
