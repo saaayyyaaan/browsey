@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from '../compat/router';
 import { Arrow, Spark, Bookmark, Globe, Zap, Users } from '../components/Icons';
 
@@ -10,6 +10,12 @@ import HeroBanner from '../components/HeroBanner';
 import Marquee from '../components/Marquee';
 import { useStore } from '../store';
 import * as api from '../api';
+import Particles, { ParticlesProvider } from '@tsparticles/react';
+import { loadSlim } from '@tsparticles/slim';
+
+const initParticles = async (engine) => {
+  await loadSlim(engine);
+};
 
 // Marquee skeleton
 function MarqueeSkeleton() {
@@ -27,6 +33,37 @@ export default function HomePage() {
   const [trending, setTrending] = useState([]);
   const [featuredCollections, setFeaturedCollections] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  // Subtle ambient starfield particles for section backgrounds
+  const pageParticlesOptions = useMemo(() => ({
+    fullScreen: { enable: false },
+    fpsLimit: 60,
+    detectRetina: true,
+    background: { color: 'transparent' },
+    particles: {
+      number: { value: 45, density: { enable: true } },
+      color: { value: '#ffffff' },
+      shape: { type: 'circle' },
+      size: { value: { min: 0.4, max: 1.5 } },
+      opacity: {
+        value: { min: 0.05, max: 0.35 },
+        animation: { enable: true, speed: 0.5, sync: false },
+      },
+      move: {
+        enable: true,
+        speed: 0.2,
+        direction: 'none',
+        random: true,
+        straight: false,
+        outModes: { default: 'out' },
+      },
+      links: { enable: false },
+    },
+    interactivity: {
+      events: { onHover: { enable: true, mode: 'parallax' } },
+      modes: { parallax: { enable: true, force: 10, smooth: 20 } },
+    },
+  }), []);
 
   useEffect(() => {
     async function loadData() {
@@ -49,6 +86,15 @@ export default function HomePage() {
 
   return (
     <div className="page-shell home-page">
+      {/* Ambient background atmosphere for page sections (Grid, Glow Orbs & Starfield Particles) */}
+      <div className="home-page__grid-bg" />
+      <div className="home-page__orb home-page__orb--1" />
+      <div className="home-page__orb home-page__orb--2" />
+      <div className="home-page__orb home-page__orb--3" />
+      <ParticlesProvider init={initParticles}>
+        <Particles id="page-section-particles" className="home-page__particles" options={pageParticlesOptions} />
+      </ParticlesProvider>
+
       {/* HERO BANNER */}
       <HeroBanner />
 
