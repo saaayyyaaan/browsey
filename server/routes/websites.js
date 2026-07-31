@@ -45,11 +45,26 @@ app.get('/sponsored', async (c) => {
   return c.json({ data });
 });
 
-// POST /api/websites/:id/sponsor — Activate website sponsorship
+// POST /api/websites/:id/sponsor — Activate website sponsorship (verified owner or submitter or admin)
 app.post('/:id/sponsor', authMiddleware, async (c) => {
   const id = c.req.param('id');
   const site = await dal.getWebsiteById(id);
   if (!site) return c.json({ error: 'Website not found' }, 404);
+
+  const user = c.get('user');
+  const [claim] = await db.select().from(websiteOwnership)
+    .where(and(
+      eq(websiteOwnership.websiteId, id),
+      eq(websiteOwnership.userId, user.id),
+      eq(websiteOwnership.status, 'verified')
+    ))
+    .limit(1);
+
+  const isSubmitter = site && site.submittedBy === user.id;
+
+  if (!claim && !isSubmitter && user.role !== 'admin') {
+    return c.json({ error: 'Only website submitter, verified owner, or admin can sponsor this website' }, 403);
+  }
 
   const updated = await dal.activateWebsiteSponsorship(id);
   return c.json({ data: updated });
