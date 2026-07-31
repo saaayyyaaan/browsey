@@ -1,0 +1,59 @@
+'use client';
+
+import React from 'react';
+import { Link } from '../compat/router';
+import { Search } from './Icons';
+import { useStore } from '../store';
+
+export default function HeroBanner() {
+  const { setSearchOpen } = useStore();
+
+  return (
+    <section className="hero-banner">
+      <div className="hero-banner__bg-base" />
+      <div className="hero-banner__noise" />
+
+      <div className="hero-banner__content">
+        {/* Kicker */}
+        <div className="hero-banner__kicker">
+          <span className="hero-banner__kicker-dot" />
+          <span className="hero-banner__kicker-text">THE GOOD INTERNET, INDEXED</span>
+        </div>
+
+        {/* Headline — Strictly 2 Lines */}
+        <h1 className="hero-banner__title">
+          <span className="hero-banner__title-line hero-banner__title-sans">Find your next</span>
+          <span className="hero-banner__title-line">
+            <span className="hero-banner__title-serif">favorite corner </span>
+            <span className="hero-banner__title-sans">of the internet.</span>
+          </span>
+        </h1>
+
+        {/* Short, convincing subtitle */}
+        <p className="hero-banner__desc">
+          A hand-curated directory of the web's best tools, design inspiration, and hidden gems.
+        </p>
+
+        {/* Search Bar with sharp corners and ⌘K badge */}
+        <div className="hero-banner__search-container">
+          <div className="hero-banner__search-bar" onClick={() => setSearchOpen(true)}>
+            <Search size={18} className="hero-banner__search-icon" />
+            <span className="hero-banner__search-placeholder">Search remarkable websites</span>
+            <kbd className="hero-banner__search-shortcut">⌘K</kbd>
+          </div>
+
+          <div className="hero-banner__search-tags">
+            <span className="hero-banner__tag-label">Popular:</span>
+            <Link to="/categories/ai-tools" className="hero-banner__tag-link">AI tools</Link>
+            <span className="hero-banner__tag-sep">·</span>
+            <Link to="/categories/design" className="hero-banner__tag-link">Design inspiration</Link>
+            <span className="hero-banner__tag-sep">·</span>
+            <Link to="/categories/developer-tools" className="hero-banner__tag-link">For developers</Link>
+            <span className="hero-banner__tag-sep">·</span>
+            <Link to="/explore" className="hero-banner__tag-link">Hidden gems</Link>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

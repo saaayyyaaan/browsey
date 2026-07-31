@@ -6,28 +6,10 @@ import { Arrow, Spark, Bookmark, Globe, Zap, Users } from '../components/Icons';
 
 import WebsiteCard from '../components/WebsiteCard';
 import CollectionCard from '../components/CollectionCard';
-import SlideshowBanner from '../components/SlideshowBanner';
+import HeroBanner from '../components/HeroBanner';
 import Marquee from '../components/Marquee';
 import { useStore } from '../store';
 import * as api from '../api';
-
-// Hero skeleton shown while slideshow data loads
-function HeroSkeleton() {
-  return (
-    <div className="hero-skeleton">
-      <div className="hero-skeleton__shimmer" />
-      <div className="hero-skeleton__content">
-        <div className="hero-skeleton__tag" />
-        <div className="hero-skeleton__title" />
-        <div className="hero-skeleton__desc" />
-        <div className="hero-skeleton__btns">
-          <div className="hero-skeleton__btn" />
-          <div className="hero-skeleton__btn hero-skeleton__btn--small" />
-        </div>
-      </div>
-    </div>
-  );
-}
 
 // Marquee skeleton
 function MarqueeSkeleton() {
@@ -42,7 +24,6 @@ function MarqueeSkeleton() {
 
 export default function HomePage() {
   const { setSearchOpen } = useStore();
-  const [slideshowItems, setSlideshowItems] = useState([]);
   const [trending, setTrending] = useState([]);
   const [featuredCollections, setFeaturedCollections] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -50,33 +31,11 @@ export default function HomePage() {
   useEffect(() => {
     async function loadData() {
       try {
-        const [sponsored, featured, topRated, tr, fc] = await Promise.all([
-          api.getSponsoredWebsites(4),
-          api.getFeaturedWebsites(6),
-          api.getTopRatedWebsites(6),
+        const [tr, fc] = await Promise.all([
           api.getTrendingWebsites(8),
           api.getFeaturedCollections(3),
         ]);
 
-        // Combine sponsored websites first, then top rated & featured for slideshow
-        const combinedSlides = [];
-        const seenIds = new Set();
-
-        (sponsored || []).forEach(s => {
-          if (s && !seenIds.has(s.id || s.slug)) {
-            seenIds.add(s.id || s.slug);
-            combinedSlides.push({ ...s, isSponsored: true });
-          }
-        });
-
-        [...(topRated || []), ...(featured || [])].forEach(s => {
-          if (s && !seenIds.has(s.id || s.slug)) {
-            seenIds.add(s.id || s.slug);
-            combinedSlides.push(s);
-          }
-        });
-
-        setSlideshowItems(combinedSlides.slice(0, 8));
         setTrending(tr || []);
         setFeaturedCollections(fc || []);
       } catch (err) {
@@ -89,8 +48,9 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div className="page-shell home-page" style={{ paddingTop: 24 }}>
-
+    <div className="page-shell home-page">
+      {/* HERO BANNER */}
+      <HeroBanner />
 
       {/* SPONSOR MARQUEE */}
       {loading ? (
@@ -185,18 +145,10 @@ export default function HomePage() {
       <section className="content-section cta-section" style={{ marginBottom: 48 }}>
         <div className="editorial-submit-card" style={{ borderRadius: 0 }}>
           <div className="editorial-submit-content">
-            <div className="editorial-badge">
-              <Spark size={14} /> <span>SUBMIT YOUR PRODUCT</span>
-            </div>
             <h2>Ready to launch <em>your product?</em></h2>
             <p>
               Launch your product on Browsey to get indexed, reach global audience, boost your domain authority with permanent profile backlinks and much more.
             </p>
-            <div className="editorial-submit-features">
-              <span className="feature-tag" style={{ borderRadius: 0 }}><Zap size={14} /> DoFollow Backlinks & DR Boost</span>
-              <span className="feature-tag" style={{ borderRadius: 0 }}><Globe size={14} /> Permanent SEO Indexing</span>
-              <span className="feature-tag" style={{ borderRadius: 0 }}><Users size={14} /> Discovery</span>
-            </div>
             <div className="editorial-submit-actions">
               <Link to="/submit" className="editorial-submit-btn" style={{ borderRadius: 0 }}>
                 <span>Submit a website</span> <Arrow size={16} />
