@@ -1,16 +1,67 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { Link } from '../compat/router';
 import { Search } from './Icons';
 import { useStore } from '../store';
+import Particles, { initParticlesEngine } from '@tsparticles/react';
+import { loadSlim } from '@tsparticles/slim';
 
 export default function HeroBanner() {
   const { setSearchOpen } = useStore();
+  const [particlesReady, setParticlesReady] = useState(false);
+
+  // Init tsparticles engine once (slim bundle keeps it light)
+  useEffect(() => {
+    initParticlesEngine(async (engine) => {
+      await loadSlim(engine);
+    }).then(() => setParticlesReady(true));
+  }, []);
+
+  // Subtle monochrome starfield with mouse parallax
+  const particlesOptions = useMemo(() => ({
+    fullScreen: { enable: false },
+    fpsLimit: 60,
+    detectRetina: true,
+    background: { color: 'transparent' },
+    particles: {
+      number: { value: 70, density: { enable: true } },
+      color: { value: '#ffffff' },
+      shape: { type: 'circle' },
+      size: { value: { min: 0.4, max: 1.6 } },
+      opacity: {
+        value: { min: 0.05, max: 0.4 },
+        animation: { enable: true, speed: 0.6, sync: false },
+      },
+      move: {
+        enable: true,
+        speed: 0.25,
+        direction: 'none',
+        random: true,
+        straight: false,
+        outModes: { default: 'out' },
+      },
+      links: { enable: false },
+    },
+    interactivity: {
+      events: { onHover: { enable: true, mode: 'parallax' } },
+      modes: { parallax: { enable: true, force: 12, smooth: 20 } },
+    },
+  }), []);
 
   return (
     <section className="hero-banner">
       <div className="hero-banner__bg-base" />
+      <div className="hero-banner__grid" />
+      <div className="hero-banner__orb hero-banner__orb--1" />
+      <div className="hero-banner__orb hero-banner__orb--2" />
+      {particlesReady && (
+        <Particles
+          id="hero-particles"
+          className="hero-banner__particles"
+          options={particlesOptions}
+        />
+      )}
       <div className="hero-banner__noise" />
 
       <div className="hero-banner__content">
