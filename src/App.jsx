@@ -27,6 +27,7 @@ import PrivacyPage from './pages/PrivacyPage';
 import TermsPage from './pages/TermsPage';
 import SupportPage from './pages/SupportPage';
 import ResetPasswordPage from './pages/ResetPasswordPage';
+import BlogsPage from './pages/BlogsPage';
 
 import AuthModal from './components/AuthModal';
 import VerifyEmailModal from './components/VerifyEmailModal';
@@ -45,8 +46,8 @@ export default function App() {
   });
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-  }, [theme]);
+    document.documentElement.setAttribute('data-theme', 'dark');
+  }, []);
 
   useEffect(() => {
     if (window.location.search.includes('bypass=true')) {
@@ -155,6 +156,7 @@ export default function App() {
           <Route path="/terms" element={<TermsPage />} />
           <Route path="/support" element={<SupportPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/blog" element={<BlogsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>

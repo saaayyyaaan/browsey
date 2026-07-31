@@ -1,0 +1,14 @@
+# Browsey (https://browsey.space)
+> The IMDb for websites. Discover, review, rate, and organize the best websites across every category.
+
+## Overview
+Browsey is a web curation platform and website directory indexing high-quality websites, web applications, developer tools, design resources, AI tools, and digital products. Users can discover curated collections, rate and review websites, submit new sites, and create custom collections.
+
+## Key Sections
+- Explore: https://browsey.space/explore
+- Categories: https://browsey.space/categories
+- Collections: https://browsey.space/collections
+- Trending: https://browsey.space/trending
+- Blog: https://browsey.space/blog
+- Submit Website: https://browsey.space/submit
+- Advertise: https://browsey.space/advertise

@@ -25,6 +25,12 @@ app.get('/', async (c) => {
   return c.json(result);
 });
 
+// GET /api/websites/stats
+app.get('/stats', async (c) => {
+  const data = await dal.getWebsiteStats();
+  return c.json({ data });
+});
+
 // GET /api/websites/featured
 app.get('/featured', async (c) => {
   const limit = parseInt(c.req.query('limit') || '8');
@@ -233,7 +239,7 @@ app.post('/', requireVerifiedMiddleware, async (c) => {
     try {
       const cleanHost = new URL(body.url.startsWith('http') ? body.url : 'https://' + body.url).hostname.replace(/^www\./, '');
       if (cleanHost) faviconUrl = `https://www.google.com/s2/favicons?domain=${cleanHost}&sz=256`;
-    } catch {}
+    } catch { }
   }
 
   if (faviconUrl) {
@@ -466,7 +472,7 @@ app.post('/:id/view', async (c) => {
       const JWT_SECRET = process.env.JWT_SECRET || 'browsey-secret-key-2026';
       const payload = jwt.verify(token, JWT_SECRET);
       if (payload && payload.id) userId = payload.id;
-    } catch {}
+    } catch { }
   }
 
   const websiteIdOrSlug = c.req.param('id');

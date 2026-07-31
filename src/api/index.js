@@ -293,6 +293,11 @@ export async function checkWebsiteSlug(slug, currentId = '') {
   }
 }
 
+export async function getWebsiteStats() {
+  const res = await fetchApi('/websites/stats');
+  return res.data;
+}
+
 export async function getFeaturedWebsites(limit = 8) {
   const res = await fetchApi(`/websites/featured?limit=${limit}`);
   return res.data;

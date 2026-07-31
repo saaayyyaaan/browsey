@@ -375,7 +375,7 @@ export default function ProfilePage() {
                     {isOwn ? 'My Collections' : `Collections by @${profileUser.username}`} ({collections.length})
                   </h3>
                   {collections.length > 0 ? (
-                    <div className="collection-grid full">
+                    <div className="collection-grid full" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 14 }}>
                       {collections.map(c => <CollectionCard key={c.id} collection={c} />)}
                     </div>
                   ) : (
@@ -392,7 +392,7 @@ export default function ProfilePage() {
                       Saved Collections ({savedCollections.length})
                     </h3>
                     {savedCollections.length > 0 ? (
-                      <div className="collection-grid full">
+                      <div className="collection-grid full" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 14 }}>
                         {savedCollections.map(c => <CollectionCard key={c.id} collection={c} />)}
                       </div>
                     ) : (
@@ -520,7 +520,7 @@ function FollowModal({
           maxHeight: '80vh',
           background: 'var(--card-bg)',
           border: '1px solid var(--border)',
-          borderRadius: 24,
+          borderRadius: 0,
           boxShadow: 'var(--shadow-lg)',
           display: 'flex',
           flexDirection: 'column',
@@ -584,7 +584,7 @@ function FollowModal({
               alignItems: 'center',
               justifyContent: 'center',
               padding: 4,
-              borderRadius: '50%',
+              borderRadius: 0,
             }}
           >
             <X size={18} />
@@ -601,7 +601,7 @@ function FollowModal({
             style={{
               width: '100%',
               padding: '9px 14px',
-              borderRadius: 12,
+              borderRadius: 0,
               border: '1px solid var(--line)',
               background: 'var(--subtle)',
               color: 'var(--ink)',
@@ -629,7 +629,7 @@ function FollowModal({
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     padding: '10px 12px',
-                    borderRadius: 14,
+                    borderRadius: 0,
                     textDecoration: 'none',
                     color: 'inherit',
                     transition: 'background 0.15s ease',
@@ -643,7 +643,7 @@ function FollowModal({
                       style={{
                         width: 42,
                         height: 42,
-                        borderRadius: '50%',
+                        borderRadius: 0,
                         objectFit: 'cover',
                         border: '1px solid var(--border)',
                         flexShrink: 0,
@@ -664,7 +664,7 @@ function FollowModal({
                       fontWeight: 600,
                       color: 'var(--ink)',
                       padding: '4px 14px',
-                      borderRadius: 14,
+                      borderRadius: 0,
                       background: 'var(--subtle)',
                       border: '1px solid var(--border)',
                       flexShrink: 0,

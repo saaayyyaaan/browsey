@@ -297,7 +297,7 @@ export default function CollectionsPage() {
       {activeTab === 'all' && (
         <>
           {loading && publicCollections.length === 0 ? (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))', gap: 28 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 14 }}>
               {Array.from({ length: 6 }).map((_, i) => (
                 <div key={i} className="skeleton-card" style={{ height: 260 }}>
                   <div className="skeleton-cover" style={{ height: 140 }} />
@@ -309,7 +309,7 @@ export default function CollectionsPage() {
               ))}
             </div>
           ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))', gap: 28 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 14 }}>
               {publicCollections.map(c => <CollectionCard key={c.id} collection={c} />)}
             </div>
           )}
@@ -376,7 +376,7 @@ export default function CollectionsPage() {
               <h3 style={{ fontFamily: 'var(--serif)', fontSize: 24, fontWeight: 400, margin: '0 0 18px', color: 'var(--ink)', display: 'flex', alignItems: 'center', gap: 10 }}>
                 <Bookmark size={18} style={{ fill: 'currentColor' }} /> Saved Collections ({bookmarkedCollections.length})
               </h3>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 22 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 14 }}>
                 {bookmarkedCollections.map(c => (
                   <CollectionCard key={c.id} collection={c} />
                 ))}
@@ -391,7 +391,7 @@ export default function CollectionsPage() {
             </h3>
 
             {myCollections.length > 0 ? (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 22 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 14 }}>
                 {myCollections.map(c => (
                   <CollectionCard
                     key={c.id}

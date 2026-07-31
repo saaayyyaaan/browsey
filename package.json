@@ -28,6 +28,7 @@
     "bcryptjs": "^3.0.3",
     "dotenv": "^17.4.2",
     "drizzle-orm": "^0.45.2",
+    "framer-motion": "^12.43.0",
     "hono": "^4.12.31",
     "jsonwebtoken": "^9.0.3",
     "nodemailer": "^9.0.3",

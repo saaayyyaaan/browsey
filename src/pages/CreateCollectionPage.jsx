@@ -293,7 +293,7 @@ export default function CreateCollectionPage() {
   }
 
   return (
-    <div className="ep-page">
+    <div className="ep-page create-collection-page">
       {/* Header */}
       <div className="ep-header">
         <Link
@@ -322,21 +322,21 @@ export default function CreateCollectionPage() {
       </div>
 
       {hasRestoredDraft && !isEditing && (
-        <div className="ep-error" style={{ borderColor: 'rgba(16, 185, 129, 0.3)', background: 'rgba(16, 185, 129, 0.05)', color: 'var(--ink)', marginBottom: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div className="ep-error" style={{ borderColor: '#282828', background: '#0E0E0E', color: 'var(--ink)', marginBottom: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderRadius: 0 }}>
           <span>Restored saved draft.</span>
-          <button type="button" onClick={handleClearDraft} className="ep-cancel-minimal" style={{ fontSize: '12px', padding: '4px 10px' }}>
+          <button type="button" onClick={handleClearDraft} className="ep-cancel-minimal" style={{ fontSize: '12px', padding: '4px 10px', borderRadius: 0 }}>
             Clear Draft
           </button>
         </div>
       )}
 
       {error && (
-        <div className="ep-error">
+        <div className="ep-error" style={{ borderRadius: 0 }}>
           <span>{error}</span>
         </div>
       )}
 
-      <form onSubmit={handlePublish} className="ep-form-minimal" style={{ maxWidth: '100%' }}>
+      <form onSubmit={handlePublish} className="ep-form-minimal" style={{ maxWidth: '100%', background: '#050505', border: '1px solid #181818', borderRadius: 0, padding: 32 }}>
         {/* Cover Image Upload (3:1 Aspect Ratio) */}
         <div className="ep-group-minimal">
           <label className="ep-label-minimal">

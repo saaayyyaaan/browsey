@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useStore } from '../store';
 import * as api from '../api';
 import { Logo, Spark } from './Icons';
@@ -462,6 +463,16 @@ export default function AuthModal() {
                   {loading ? <span className="auth-spinner"/> : null}
                   {loading ? 'Creating Account...' : 'Create Account'}
                 </button>
+                <div style={{ marginTop: 14, textAlign: 'center', fontSize: 11.5, color: 'var(--muted)', lineHeight: 1.5 }}>
+                  By creating an account, you agree to our{' '}
+                  <Link to="/terms" onClick={closeAuthModal} style={{ color: 'var(--ink)', textDecoration: 'underline', fontWeight: 500 }}>
+                    Terms of Service
+                  </Link>{' '}
+                  and{' '}
+                  <Link to="/privacy" onClick={closeAuthModal} style={{ color: 'var(--ink)', textDecoration: 'underline', fontWeight: 500 }}>
+                    Privacy Policy
+                  </Link>.
+                </div>
               </form>
             )}
 

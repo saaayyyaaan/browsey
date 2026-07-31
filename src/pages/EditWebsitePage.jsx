@@ -378,7 +378,7 @@ export default function EditWebsitePage() {
       </div>
 
       {/* Main Form Container Card */}
-      <div className="submit-form-card" style={{ padding: '32px' }}>
+      <div className="submit-form-card" style={{ padding: '32px', background: '#050505', border: '1px solid #181818', borderRadius: 0 }}>
         <form onSubmit={handleSaveWebsiteEdits} style={{ display: 'flex', flexDirection: 'column', gap: 26 }}>
           
           {/* Website Logo / Icon */}
@@ -393,12 +393,12 @@ export default function EditWebsitePage() {
               style={{
                 width: 90,
                 height: 90,
-                borderRadius: 20,
+                borderRadius: 0,
                 cursor: 'pointer',
                 position: 'relative',
                 overflow: 'hidden',
-                border: '1px dashed var(--line)',
-                background: 'var(--card-bg)',
+                border: '1px dashed #282828',
+                background: '#0e0e0e',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center'
@@ -431,12 +431,18 @@ export default function EditWebsitePage() {
                   </button>
                 </>
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, color: 'var(--muted)', fontSize: 12 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, color: 'var(--muted)' }}>
                   <Upload size={18} />
-                  <span style={{ fontWeight: 600 }}>Logo</span>
+                  <span style={{ fontSize: 10, fontWeight: 600 }}>Upload Logo</span>
                 </div>
               )}
-              <input type="file" ref={logoInputRef} onChange={handleLogoFileSelect} accept="image/*" style={{ display: 'none' }} />
+              <input
+                ref={logoInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleLogoFileSelect}
+                style={{ display: 'none' }}
+              />
             </div>
           </div>
 
@@ -453,12 +459,12 @@ export default function EditWebsitePage() {
                 width: '100%',
                 aspectRatio: '3 / 1',
                 maxHeight: 240,
-                borderRadius: 20,
+                borderRadius: 0,
                 cursor: 'pointer',
                 position: 'relative',
                 overflow: 'hidden',
-                border: '1px dashed var(--line)',
-                background: editCover ? `url(${editCover}) center/cover no-repeat` : 'var(--paper, #f7f7f4)',
+                border: '1px dashed #282828',
+                background: editCover ? `url(${editCover}) center/cover no-repeat` : '#0e0e0e',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center'
@@ -533,6 +539,7 @@ export default function EditWebsitePage() {
                 paddingLeft: 16,
                 paddingRight: 0,
                 overflow: 'hidden',
+                background: '#0E0E0E',
                 borderColor: slugStatus ? (slugStatus.available ? '#10b981' : '#ef4444') : undefined
               }}
             >
@@ -590,6 +597,7 @@ export default function EditWebsitePage() {
               onChange={e => { setEditTagline(e.target.value); if (validationErrors.tagline) setValidationErrors(prev => ({...prev, tagline: undefined})); }}
               placeholder="e.g. Purpose-built tool for modern software development"
               className="sp-input"
+              style={{ background: '#0E0E0E' }}
               required
             />
           </div>
@@ -606,6 +614,7 @@ export default function EditWebsitePage() {
               value={editDescription}
               onChange={e => { setEditDescription(e.target.value); if (validationErrors.description) setValidationErrors(prev => ({...prev, description: undefined})); }}
               className="sp-textarea"
+              style={{ background: '#0E0E0E' }}
               required
             />
           </div>
@@ -813,9 +822,11 @@ export default function EditWebsitePage() {
       {cropModal.open && (
         <ImageCropModal
           file={cropModal.file}
+          type={cropModal.target === 'logo' ? 'logo' : 'banner'}
           aspectRatio={cropModal.target === 'logo' ? 1 : 3 / 1}
           targetName={cropModal.target === 'logo' ? 'Website Logo' : 'Cover Art'}
           onCropComplete={handleCropComplete}
+          onCancel={() => setCropModal({ open: false, file: null, target: 'cover' })}
           onClose={() => setCropModal({ open: false, file: null, target: 'cover' })}
         />
       )}

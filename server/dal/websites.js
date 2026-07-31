@@ -3,7 +3,8 @@ import { db } from '../db/index.js';
 import {
   websites, websiteCategories, websiteTags, websiteTechnologies,
   websiteSocialLinks, websiteMedia, websiteAlternatives, websiteOwnership, websiteViews,
-  categories, tags, technologies, bookmarks, websiteLikes
+  categories, tags, technologies, bookmarks, websiteLikes,
+  collections, reviews, users
 } from '../db/schema/index.js';
 
 /** Get a single website by slug with all relations */
@@ -71,8 +72,8 @@ async function enrichWebsite(site) {
       verificationCode: websiteOwnership.verificationCode,
       claimedAt: websiteOwnership.claimedAt,
     })
-    .from(websiteOwnership)
-    .where(and(eq(websiteOwnership.websiteId, site.id), eq(websiteOwnership.status, 'pending'))),
+      .from(websiteOwnership)
+      .where(and(eq(websiteOwnership.websiteId, site.id), eq(websiteOwnership.status, 'pending'))),
   ]);
 
   const socialLinks = {};
@@ -327,7 +328,7 @@ export async function getWebsitesByOwner(username) {
 export async function searchWebsites(query, limit = 20) {
   const allSites = await db.select().from(websites)
     .where(and(isNull(websites.deletedAt), eq(websites.status, 'published')));
-  
+
   const enriched = await enrichWebsiteList(allSites);
   const qStr = query.replace(/^#/, '').toLowerCase().trim();
   if (!qStr) return enriched.slice(0, limit);
@@ -479,3 +480,29 @@ export async function activateWebsiteSponsorship(websiteId) {
     .where(eq(websites.id, websiteId));
   return getWebsiteById(websiteId);
 }
+
+/** Get live platform statistics */
+export async function getWebsiteStats() {
+  const [
+    [{ count: totalWebsites }],
+    [{ count: totalCollections }],
+    [{ count: totalReviews }],
+    [{ count: totalCurators }],
+    [{ count: totalBookmarks }]
+  ] = await Promise.all([
+    db.select({ count: sql`count(*)` }).from(websites).where(isNull(websites.deletedAt)),
+    db.select({ count: sql`count(*)` }).from(collections),
+    db.select({ count: sql`count(*)` }).from(reviews),
+    db.select({ count: sql`count(*)` }).from(users),
+    db.select({ count: sql`count(*)` }).from(bookmarks),
+  ]);
+
+  return {
+    totalWebsites: Number(totalWebsites || 0),
+    totalCollections: Number(totalCollections || 0),
+    totalReviews: Number(totalReviews || 0),
+    totalCurators: Number(totalCurators || 0),
+    totalBookmarks: Number(totalBookmarks || 0),
+  };
+}
+

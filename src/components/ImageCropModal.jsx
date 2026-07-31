@@ -1,7 +1,18 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { X, Check } from './Icons';
 
-export default function ImageCropModal({ file, type = 'avatar', onCancel, onCropComplete }) {
+export default function ImageCropModal({
+  file,
+  type = 'avatar',
+  targetName,
+  aspectRatio,
+  onCancel,
+  onClose,
+  onCropComplete
+}) {
+  const handleClose = onCancel || onClose || (() => {});
+  const isAvatar = type === 'avatar' || type === 'logo' || aspectRatio === 1;
+
   const [imgElement, setImgElement] = useState(null);
   const [zoom, setZoom] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
@@ -13,7 +24,6 @@ export default function ImageCropModal({ file, type = 'avatar', onCancel, onCrop
   const canvasRef = useRef(null);
 
   // Target crop box dimensions in preview
-  const isAvatar = type === 'avatar';
   const cropBoxWidth = isAvatar ? 300 : 540;
   const cropBoxHeight = isAvatar ? 300 : 180; // 3:1 aspect ratio (540 x 180)
 
@@ -44,7 +54,7 @@ export default function ImageCropModal({ file, type = 'avatar', onCancel, onCrop
     return () => {
       URL.revokeObjectURL(url);
     };
-  }, [file, type]);
+  }, [file, isAvatar, cropBoxWidth, cropBoxHeight]);
 
   // Base scale calculation
   const getScaledDimensions = (currentZoom, currentImg) => {
@@ -81,8 +91,8 @@ export default function ImageCropModal({ file, type = 'avatar', onCancel, onCrop
 
     const { w, h } = getScaledDimensions(zoom, imgElement);
 
-    // Draw neutral background fill for dark/light image contrast
-    ctx.fillStyle = '#242428';
+    // Draw dark background fill for image contrast
+    ctx.fillStyle = '#080808';
     ctx.fillRect(0, 0, cropBoxWidth, cropBoxHeight);
 
     // Draw image
@@ -166,7 +176,7 @@ export default function ImageCropModal({ file, type = 'avatar', onCancel, onCrop
       outCanvas.toBlob((blob) => {
         setApplying(false);
         if (blob) {
-          const croppedFile = new File([blob], file.name || `${type}.jpg`, {
+          const croppedFile = new File([blob], file.name || `${type || 'image'}.jpg`, {
             type: 'image/jpeg',
             lastModified: Date.now(),
           });
@@ -182,22 +192,66 @@ export default function ImageCropModal({ file, type = 'avatar', onCancel, onCrop
   if (!file) return null;
 
   return (
-    <div className="modal-backdrop image-crop-backdrop">
-      <div className="modal-dialog image-crop-modal" onClick={(e) => e.stopPropagation()}>
-        <div className="crop-modal-header">
+    <div
+      className="modal-backdrop image-crop-backdrop"
+      onClick={handleClose}
+      style={{ background: '#000000', backdropFilter: 'none', WebkitBackdropFilter: 'none' }}
+    >
+      <div
+        className="modal-dialog image-crop-modal"
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          background: '#050505',
+          border: '1px solid #181818',
+          borderRadius: 0,
+          color: '#ffffff',
+          padding: '24px',
+          maxWidth: cropBoxWidth + 48,
+          width: '94%',
+          boxShadow: '0 24px 80px rgba(0, 0, 0, 0.95)'
+        }}
+      >
+        <div className="crop-modal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
           <div>
-            <h3>Crop <em>{isAvatar ? 'avatar.' : 'cover banner.'}</em></h3>
-            <p>Drag to reposition image</p>
+            <h3 style={{ margin: 0, fontSize: 18, color: '#ffffff', fontWeight: 600 }}>
+              {targetName ? `Crop ${targetName}.` : `Crop ${isAvatar ? 'avatar.' : 'cover banner.'}`}
+            </h3>
+            <p style={{ margin: '4px 0 0', fontSize: 12, color: '#888888' }}>Drag to reposition image</p>
           </div>
-          <button className="crop-close-btn" onClick={onCancel} type="button" title="Close">
+          <button
+            className="crop-close-btn"
+            onClick={handleClose}
+            type="button"
+            title="Close"
+            style={{
+              borderRadius: 0,
+              background: '#101010',
+              border: '1px solid #202020',
+              color: '#ffffff',
+              width: 30,
+              height: 30,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer'
+            }}
+          >
             <X size={16} />
           </button>
         </div>
 
-        <div className="crop-canvas-wrap">
+        <div className="crop-canvas-wrap" style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}>
           <div
             className={`crop-canvas-container ${isAvatar ? 'is-avatar-crop' : 'is-banner-crop'}`}
-            style={{ width: cropBoxWidth, height: cropBoxHeight }}
+            style={{
+              width: cropBoxWidth,
+              height: cropBoxHeight,
+              borderRadius: 0,
+              border: '1px solid #202020',
+              position: 'relative',
+              overflow: 'hidden',
+              background: '#080808'
+            }}
             onMouseDown={handleMouseDown}
             onMouseMove={handleMouseMove}
             onMouseUp={handleMouseUp}
@@ -213,19 +267,24 @@ export default function ImageCropModal({ file, type = 'avatar', onCancel, onCrop
               width={cropBoxWidth}
               height={cropBoxHeight}
               className="crop-preview-canvas"
+              style={{ display: 'block' }}
             />
-            <div className={`crop-frame-overlay ${isAvatar ? 'circle-overlay' : 'rect-overlay'}`} />
+            <div
+              className={`crop-frame-overlay ${isAvatar ? 'circle-overlay' : 'rect-overlay'}`}
+              style={{ borderRadius: 0 }}
+            />
           </div>
         </div>
 
         {/* Minimal Zoom Line */}
-        <div className="crop-zoom-line">
+        <div className="crop-zoom-line" style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20 }}>
           <button
             type="button"
             className="zoom-icon-btn"
             onClick={() => handleZoomChange(zoom - 0.15)}
             disabled={zoom <= 1}
             title="Zoom Out"
+            style={{ borderRadius: 0, background: '#101010', border: '1px solid #202020', color: '#ffffff', padding: 6, cursor: 'pointer' }}
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
           </button>
@@ -237,6 +296,7 @@ export default function ImageCropModal({ file, type = 'avatar', onCancel, onCrop
             value={zoom}
             onChange={(e) => handleZoomChange(parseFloat(e.target.value))}
             className="crop-zoom-slider-minimal"
+            style={{ flex: 1, accentColor: '#ffffff' }}
           />
           <button
             type="button"
@@ -244,18 +304,51 @@ export default function ImageCropModal({ file, type = 'avatar', onCancel, onCrop
             onClick={() => handleZoomChange(zoom + 0.15)}
             disabled={zoom >= 3}
             title="Zoom In"
+            style={{ borderRadius: 0, background: '#101010', border: '1px solid #202020', color: '#ffffff', padding: 6, cursor: 'pointer' }}
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           </button>
-          <span className="zoom-val">{Math.round(zoom * 100)}%</span>
+          <span className="zoom-val" style={{ fontSize: 12, color: '#888888', minWidth: 38, textAlign: 'right' }}>{Math.round(zoom * 100)}%</span>
         </div>
 
         {/* Modal Actions */}
-        <div className="crop-modal-footer">
-          <button type="button" className="crop-btn-cancel" onClick={onCancel} disabled={applying}>
+        <div className="crop-modal-footer" style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+          <button
+            type="button"
+            className="crop-btn-cancel"
+            onClick={handleClose}
+            disabled={applying}
+            style={{
+              height: 36,
+              padding: '0 18px',
+              borderRadius: 0,
+              fontSize: 13,
+              fontWeight: 500,
+              background: '#0a0a0a',
+              border: '1px solid #202020',
+              color: '#ffffff',
+              cursor: 'pointer'
+            }}
+          >
             Cancel
           </button>
-          <button type="button" className="crop-btn-save" onClick={handleApply} disabled={applying}>
+          <button
+            type="button"
+            className="crop-btn-save"
+            onClick={handleApply}
+            disabled={applying}
+            style={{
+              height: 36,
+              padding: '0 22px',
+              borderRadius: 0,
+              fontSize: 13,
+              fontWeight: 600,
+              background: '#ffffff',
+              color: '#000000',
+              border: 'none',
+              cursor: 'pointer'
+            }}
+          >
             {applying ? 'Saving...' : 'Save'}
           </button>
         </div>

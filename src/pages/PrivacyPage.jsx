@@ -45,7 +45,7 @@ export default function PrivacyPage() {
         <section>
           <h2 style={{ fontFamily: 'var(--serif)', fontSize: 24, margin: '0 0 12px' }}>4. Data Protection & Security</h2>
           <p>
-            All user credentials are stored using industry-standard salted hashing and encrypted database connections powered by Turso. You can delete your account and all associated data at any time from your account settings.
+            All user credentials are stored using industry-standard salted hashing and encrypted database connections. You can delete your account and all associated data at any time from your account settings.
           </p>
         </section>
 

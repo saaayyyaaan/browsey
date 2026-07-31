@@ -68,7 +68,7 @@ export default function CollectionCard({ collection, isMyCollection, onEdit, onD
       style={{
         background: 'var(--card-bg)',
         border: '1px solid var(--border)',
-        borderRadius: 20,
+        borderRadius: 0,
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
@@ -92,7 +92,8 @@ export default function CollectionCard({ collection, isMyCollection, onEdit, onD
             position: 'relative',
             overflow: 'hidden',
             background: cover ? 'none' : 'var(--subtle)',
-            borderBottom: '1px solid var(--border)'
+            borderBottom: '1px solid var(--border)',
+            borderRadius: 0
           }}
         >
           {cover ? (
@@ -100,7 +101,7 @@ export default function CollectionCard({ collection, isMyCollection, onEdit, onD
               src={cover}
               alt={collection.title}
               loading="lazy"
-              style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.4s ease' }}
+              style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.4s ease', borderRadius: 0 }}
               className="collection-cover-img"
             />
           ) : (
@@ -119,7 +120,7 @@ export default function CollectionCard({ collection, isMyCollection, onEdit, onD
                 fontSize: 10.5,
                 fontWeight: 600,
                 padding: '3px 9px',
-                borderRadius: 14,
+                borderRadius: 0,
                 background: isPublic ? 'rgba(16, 185, 129, 0.9)' : 'rgba(0, 0, 0, 0.75)',
                 color: '#fff',
                 backdropFilter: 'blur(4px)',
@@ -147,7 +148,7 @@ export default function CollectionCard({ collection, isMyCollection, onEdit, onD
                 padding: '0 10px',
                 width: 'auto',
                 height: 30,
-                borderRadius: 15,
+                borderRadius: 0,
                 fontSize: 11.5,
                 fontWeight: 600,
                 cursor: 'pointer'
@@ -203,7 +204,7 @@ export default function CollectionCard({ collection, isMyCollection, onEdit, onD
               style={{
                 width: 28,
                 height: 28,
-                borderRadius: '50%',
+                borderRadius: 0,
                 background: 'var(--card-bg)',
                 color: 'var(--ink)',
                 border: '1px solid var(--border)',
@@ -225,7 +226,7 @@ export default function CollectionCard({ collection, isMyCollection, onEdit, onD
               style={{
                 width: 28,
                 height: 28,
-                borderRadius: '50%',
+                borderRadius: 0,
                 background: 'var(--card-bg)',
                 color: '#ef4444',
                 border: '1px solid var(--border)',

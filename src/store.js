@@ -25,11 +25,10 @@ const pendingToggles = new Set();
 export const useStore = create(
   persist(
     (set, get) => ({
-      // Theme
+      // Theme (Dark Mode Default Only)
       theme: 'dark',
       toggleTheme() {
-        set(s => ({ theme: s.theme === 'light' ? 'dark' : 'light' }));
-        notifyCrossTab('THEME_CHANGE');
+        set({ theme: 'dark' });
       },
 
       // Bookmarks

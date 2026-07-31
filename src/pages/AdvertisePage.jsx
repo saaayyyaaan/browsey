@@ -58,9 +58,9 @@ export default function AdvertisePage() {
       <div
         className="advertise-cta-card"
         style={{
-          background: 'var(--card-bg)',
-          border: '1px solid var(--border)',
-          borderRadius: 24,
+          background: '#050505',
+          border: '1px solid #181818',
+          borderRadius: 0,
           padding: '40px 32px',
           textAlign: 'center',
           boxShadow: 'var(--shadow-sm)',
@@ -102,7 +102,7 @@ export default function AdvertisePage() {
               alignItems: 'center',
               gap: 10,
               textDecoration: 'none',
-              borderRadius: 14,
+              borderRadius: 0,
             }}
           >
             <Mail size={18} /> Email sayan@browsey.space

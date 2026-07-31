@@ -7,7 +7,7 @@ import RatingStars from '../components/RatingStars';
 import { Bookmark, Heart, Arrow, ArrowUp, StarIcon, Share, Eye, Calendar, Building, User, Tag, Globe, Spark, Check, X, Edit3, Upload, Image as ImageIcon, Copy, Plus, ChevronLeft, ChevronRight, Trash2, CategoryIcon } from '../components/Icons';
 import { useStore } from '../store';
 import * as api from '../api';
-import { formatNumber, pricingLabels, getInitialAvatar } from '../data/utils';
+import { formatNumber, pricingLabels, getInitialAvatar, getWebsiteLogo } from '../data/utils';
 import ImageCropModal from '../components/ImageCropModal';
 import CustomSelect from '../components/CustomSelect';
 import UnsavedChangesModal from '../components/UnsavedChangesModal';
@@ -98,27 +98,6 @@ function getVideoThumbnailUrl(url) {
 // Feature toggle flag — set to true to re-enable view count metrics
 const SHOW_VIEW_METRICS = false;
 
-function getWebsiteLogo(site) {
-  if (!site) return '';
-  if (site.favicon && site.favicon !== 'null' && site.favicon !== 'undefined') return site.favicon;
-  if (site.logoUrl && site.logoUrl !== 'null' && site.logoUrl !== 'undefined') return site.logoUrl;
-  if (site.logo && site.logo !== 'null' && site.logo !== 'undefined') return site.logo;
-
-  if (site.url) {
-    try {
-      let raw = String(site.url).trim().toLowerCase();
-      if (!/^https?:\/\//i.test(raw)) raw = 'https://' + raw;
-      const host = new URL(raw).hostname.replace(/^www\./, '');
-      if (host) return `https://www.google.com/s2/favicons?domain=${host}&sz=128`;
-    } catch (e) {}
-  }
-  if (site.slug) {
-    const cleanSlug = String(site.slug).replace(/-[0-9]+$/, '');
-    return `https://www.google.com/s2/favicons?domain=${cleanSlug}.com&sz=128`;
-  }
-  return '';
-}
-
 export default function WebsiteProfilePage() {
   const { slug } = useParams();
   const navigate = useNavigate();
@@ -143,8 +122,41 @@ export default function WebsiteProfilePage() {
     if (site) {
       setLogoSrcUrl(getWebsiteLogo(site));
       setLogoFailed(false);
+      document.title = `${site.name} — ${site.tagline || 'Browsey Website Directory'}`;
+
+      const schemaId = 'dynamic-website-jsonld';
+      let script = document.getElementById(schemaId);
+      if (!script) {
+        script = document.createElement('script');
+        script.id = schemaId;
+        script.type = 'application/ld+json';
+        document.head.appendChild(script);
+      }
+
+      const schemaData = {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": site.name,
+        "description": site.description || site.tagline,
+        "url": site.url,
+        "applicationCategory": site.category?.name || "WebApplication",
+        "operatingSystem": "All",
+        "aggregateRating": site.rating ? {
+          "@type": "AggregateRating",
+          "ratingValue": site.rating,
+          "reviewCount": site.reviewCount || 1,
+          "bestRating": 5,
+          "worstRating": 1
+        } : undefined
+      };
+
+      script.textContent = JSON.stringify(schemaData);
     }
-  }, [site?.favicon, site?.logoUrl, site?.logo, site?.url, site?.slug]);
+    return () => {
+      const s = document.getElementById('dynamic-website-jsonld');
+      if (s) s.remove();
+    };
+  }, [site?.favicon, site?.logoUrl, site?.logo, site?.url, site?.slug, site?.name, site?.tagline, site?.description, site?.rating, site?.reviewCount]);
 
   // Claim & Verification modal state
   const [claimModalOpen, setClaimModalOpen] = useState(false);
@@ -733,10 +745,10 @@ export default function WebsiteProfilePage() {
                     setLogoFailed(true);
                   }
                 }}
-                style={{ width: 58, height: 58, borderRadius: 14, objectFit: 'cover', background: 'var(--card-bg)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-sm)' }}
+                style={{ width: 58, height: 58, borderRadius: 0, objectFit: 'cover', background: 'var(--card-bg)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-sm)' }}
               />
             ) : (
-              <span className="site-mark large" style={{ width: 58, height: 58, borderRadius: 14, fontSize: 24 }}>{site.mark || site.name?.charAt(0)}</span>
+              <span className="site-mark large" style={{ width: 58, height: 58, borderRadius: 0, fontSize: 24 }}>{site.mark || site.name?.charAt(0)}</span>
             )}
           </div>
           <div className="wp-title-container">
@@ -745,17 +757,17 @@ export default function WebsiteProfilePage() {
             </h1>
             <p className="wp-tagline">{site.tagline}</p>
             <div className="wp-quick-stats">
-              <span className="wp-stat-pill">
+              <span className="wp-stat-pill" style={{ borderRadius: 9999 }}>
                 <StarIcon size={13} filled style={{ color: '#f59e0b' }} /> {(site.ratingAvg || site.rating || 0).toFixed(1)} <small>({site.reviewCount || 0})</small>
               </span>
-              <span className="wp-stat-pill">
+              <span className="wp-stat-pill" style={{ borderRadius: 9999 }}>
                 <Heart size={13} filled={userLiked} style={{ color: userLiked ? '#ef4444' : 'currentColor' }} /> <b>{formatNumber(site.likeCount || 0)}</b> likes
               </span>
-              <span className="wp-stat-pill">
+              <span className="wp-stat-pill" style={{ borderRadius: 9999 }}>
                 <Bookmark size={13} /> <b>{formatNumber(site.bookmarkCount || 0)}</b> saves
               </span>
               {SHOW_VIEW_METRICS && (
-                <span className="wp-stat-pill">
+                <span className="wp-stat-pill" style={{ borderRadius: 9999 }}>
                   <Eye size={13} /> <b>{formatNumber(site.viewCount || 0)}</b> views
                 </span>
               )}
@@ -1115,7 +1127,7 @@ export default function WebsiteProfilePage() {
               return (
                 <div className="wp-section">
                   {/* Rating Breakdown & Header */}
-                  <div className="wp-rating-breakdown" style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'center', background: 'var(--card-bg)', border: '1px solid var(--border)', borderRadius: 16, padding: '22px 26px', marginBottom: 24 }}>
+                  <div className="wp-rating-breakdown" style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'center', background: 'var(--card-bg)', border: '1px solid var(--border)', borderRadius: 0, padding: '22px 26px', marginBottom: 24 }}>
                     <div className="wp-rating-score-box" style={{ textAlign: 'center', paddingRight: 24, borderRight: '1px solid var(--border)', minWidth: 110 }}>
                       <div style={{ fontSize: 44, fontWeight: 800, color: 'var(--ink)', lineHeight: 1 }}>{avgScore}</div>
                       <div style={{ display: 'flex', justifyContent: 'center', gap: 3, margin: '8px 0 4px' }}>
@@ -1130,8 +1142,8 @@ export default function WebsiteProfilePage() {
                       {distribution.map(d => (
                         <div key={d.stars} onClick={() => setStarFilter(starFilter === String(d.stars) ? 'all' : String(d.stars))} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 12, cursor: 'pointer', opacity: starFilter === 'all' || starFilter === String(d.stars) ? 1 : 0.45, transition: 'opacity 0.15s ease' }}>
                           <span style={{ width: 32, fontWeight: 600, color: 'var(--ink)' }}>{d.stars} ★</span>
-                          <div style={{ flex: 1, height: 6, background: 'var(--subtle)', borderRadius: 3, overflow: 'hidden', border: '1px solid var(--border)' }}>
-                            <div style={{ width: `${d.pct}%`, height: '100%', background: '#f59e0b', borderRadius: 3 }} />
+                          <div style={{ flex: 1, height: 6, background: 'var(--subtle)', borderRadius: 0, overflow: 'hidden', border: '1px solid var(--border)' }}>
+                            <div style={{ width: `${d.pct}%`, height: '100%', background: '#f59e0b', borderRadius: 0 }} />
                           </div>
                           <span style={{ width: 28, textAlign: 'right', color: 'var(--muted)', fontWeight: 500 }}>{d.num}</span>
                         </div>
@@ -1141,21 +1153,21 @@ export default function WebsiteProfilePage() {
 
                   {/* Review Submission Form / Verification & Single Review Guard */}
                   {!user ? (
-                    <div style={{ padding: '16px 20px', background: 'var(--card-bg)', border: '1px solid var(--border)', borderRadius: 14, marginBottom: 24, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div style={{ padding: '16px 20px', background: 'var(--card-bg)', border: '1px solid var(--border)', borderRadius: 0, marginBottom: 24, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <span style={{ fontSize: 13, color: 'var(--ink)', fontWeight: 500 }}>Sign in to rate and review {site.name}.</span>
-                      <button type="button" onClick={() => openAuthModal('login')} className="dark-button" style={{ padding: '6px 16px', fontSize: 12, borderRadius: 18 }}>
+                      <button type="button" onClick={() => openAuthModal('login')} className="dark-button" style={{ padding: '6px 16px', fontSize: 12, borderRadius: 0 }}>
                         Sign In
                       </button>
                     </div>
                   ) : !user.isVerified ? (
-                    <div style={{ padding: '16px 20px', background: 'var(--card-bg)', border: '1px solid var(--border)', borderRadius: 14, marginBottom: 24, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div style={{ padding: '16px 20px', background: 'var(--card-bg)', border: '1px solid var(--border)', borderRadius: 0, marginBottom: 24, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <span style={{ fontSize: 13, color: 'var(--ink)', fontWeight: 500 }}>Email verification is required to post ratings and reviews.</span>
-                      <button type="button" onClick={() => requireVerification('leave a review')} className="dark-button" style={{ padding: '6px 16px', fontSize: 12, borderRadius: 18 }}>
+                      <button type="button" onClick={() => requireVerification('leave a review')} className="dark-button" style={{ padding: '6px 16px', fontSize: 12, borderRadius: 0 }}>
                         Verify Email
                       </button>
                     </div>
                   ) : allMainReviews.some(r => String(r.userId) === String(user.id)) ? null : (
-                    <form className="review-form" onSubmit={handleReviewSubmit} style={{ background: 'var(--card-bg)', border: '1px solid var(--border)', padding: 22, borderRadius: 16, marginBottom: 24 }}>
+                    <form className="review-form" onSubmit={handleReviewSubmit} style={{ background: 'var(--card-bg)', border: '1px solid var(--border)', padding: 22, borderRadius: 0, marginBottom: 24 }}>
                       <h3 style={{ fontSize: 15, fontWeight: 700, margin: '0 0 12px', color: 'var(--ink)' }}>Write a review</h3>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 14 }}>
                         <span style={{ fontSize: 12, color: 'var(--muted)', marginRight: 6, fontWeight: 500 }}>Your Rating:</span>
@@ -1175,9 +1187,9 @@ export default function WebsiteProfilePage() {
                           );
                         })}
                       </div>
-                      <input type="text" placeholder="Title of your review" value={reviewTitle} onChange={e => setReviewTitle(e.target.value)} className="sp-input" style={{ marginBottom: 10, width: '100%', borderRadius: 10, background: 'var(--card-bg)', border: '1px solid var(--border)', color: 'var(--ink)' }} required />
-                      <textarea placeholder="Share your experience using this website..." value={reviewBody} onChange={e => setReviewBody(e.target.value)} className="sp-textarea" rows={3} style={{ marginBottom: 14, width: '100%', borderRadius: 10, background: 'var(--card-bg)', border: '1px solid var(--border)', color: 'var(--ink)' }} required />
-                      <button type="submit" className="dark-button" style={{ padding: '8px 20px', fontSize: 13, borderRadius: 20 }} disabled={submittingReview}>
+                      <input type="text" placeholder="Title of your review" value={reviewTitle} onChange={e => setReviewTitle(e.target.value)} className="sp-input" style={{ marginBottom: 10, width: '100%', borderRadius: 0, background: '#141414', border: '1px solid #262626', color: '#ffffff' }} required />
+                      <textarea placeholder="Share your experience using this website..." value={reviewBody} onChange={e => setReviewBody(e.target.value)} className="sp-textarea" rows={3} style={{ marginBottom: 14, width: '100%', borderRadius: 0, background: '#141414', border: '1px solid #262626', color: '#ffffff' }} required />
+                      <button type="submit" className="dark-button" style={{ padding: '8px 20px', fontSize: 13, borderRadius: 0 }} disabled={submittingReview}>
                         {submittingReview ? 'Posting...' : 'Submit Review'}
                       </button>
                     </form>
@@ -1197,7 +1209,7 @@ export default function WebsiteProfilePage() {
                             color: starFilter === f ? 'var(--paper)' : 'var(--ink)',
                             border: starFilter === f ? '1px solid var(--ink)' : '1px solid var(--border)',
                             padding: '4px 14px',
-                            borderRadius: 20,
+                            borderRadius: 0,
                             fontSize: 12,
                             fontWeight: 500,
                             cursor: 'pointer',
@@ -1412,36 +1424,59 @@ export default function WebsiteProfilePage() {
       </div>
 
       {claimModalOpen && claimData && (
-        <div className="modal-backdrop" onClick={() => setClaimModalOpen(false)}>
-          <div className="modal-content claim-modal" onClick={e => e.stopPropagation()}>
-            <button className="modal-close" onClick={() => setClaimModalOpen(false)} aria-label="Close"><X size={16} /></button>
-            <h2 className="claim-modal-title">Claim ownership of <em>{site.name}.</em></h2>
-            <p style={{ fontSize: 13, color: 'var(--muted)', margin: '0 0 16px' }}>Verify domain ownership for <b>{claimData.domain}</b> using any of the options below:</p>
+        <div className="modal-backdrop claim-backdrop" onClick={() => setClaimModalOpen(false)} style={{ background: '#000000', backdropFilter: 'none', WebkitBackdropFilter: 'none' }}>
+          <div className="modal-content claim-modal" onClick={e => e.stopPropagation()} style={{ background: '#020202', border: '1px solid #141414', borderRadius: 0, color: '#ffffff' }}>
+            <button className="modal-close" onClick={() => setClaimModalOpen(false)} aria-label="Close" style={{ borderRadius: 0, background: '#101010', border: '1px solid #1f1f1f', color: '#ffffff' }}><X size={16} /></button>
+            <h2 className="claim-modal-title" style={{ color: '#ffffff' }}>Claim ownership of <em>{site.name}.</em></h2>
+            <p style={{ fontSize: 13, color: '#777777', margin: '0 0 16px' }}>Verify domain ownership for <b style={{ color: '#ffffff' }}>{claimData.domain}</b> using any of the options below:</p>
 
-            <div className="claim-method-tabs">
-              <button className={`claim-method-tab ${claimMethod === 'dns_txt' ? 'active' : ''}`} onClick={() => setClaimMethod('dns_txt')}>DNS TXT</button>
-              <button className={`claim-method-tab ${claimMethod === 'dns_cname' ? 'active' : ''}`} onClick={() => setClaimMethod('dns_cname')}>DNS CNAME</button>
-              <button className={`claim-method-tab ${claimMethod === 'html_tag' ? 'active' : ''}`} onClick={() => setClaimMethod('html_tag')}>HTML Tag</button>
-              <button className={`claim-method-tab ${claimMethod === 'html_file' ? 'active' : ''}`} onClick={() => setClaimMethod('html_file')}>HTML File</button>
+            <div className="claim-method-tabs" style={{ background: '#080808', border: '1px solid #181818', borderRadius: 0, padding: 3, display: 'flex', gap: 4, marginBottom: 22 }}>
+              {[
+                { id: 'dns_txt', label: 'DNS TXT' },
+                { id: 'dns_cname', label: 'DNS CNAME' },
+                { id: 'html_tag', label: 'HTML Tag' },
+                { id: 'html_file', label: 'HTML File' },
+              ].map(m => (
+                <button
+                  key={m.id}
+                  type="button"
+                  className={`claim-method-tab ${claimMethod === m.id ? 'active' : ''}`}
+                  onClick={() => setClaimMethod(m.id)}
+                  style={{
+                    flex: 1,
+                    borderRadius: 0,
+                    padding: '8px 12px',
+                    fontSize: 12,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    background: claimMethod === m.id ? '#ffffff' : 'transparent',
+                    color: claimMethod === m.id ? '#000000' : '#777777',
+                    border: 'none',
+                    transition: 'all 0.15s ease'
+                  }}
+                >
+                  {m.label}
+                </button>
+              ))}
             </div>
 
             {claimMethod === 'dns_txt' && (
               <div>
-                <div className="claim-copy-block">
+                <div className="claim-copy-block" style={{ display: 'flex', flexDirection: 'column', gap: 14, marginBottom: 20 }}>
                   <div className="claim-copy-field">
-                    <div className="claim-copy-label">Host / Name</div>
-                    <div className="claim-copy-row">
-                      <code className="claim-copy-val">@</code>
-                      <button type="button" className={`claim-copy-btn ${copiedField === 'txt_host' ? 'copied' : ''}`} onClick={() => copyToClipboard('@', 'txt_host')} title="Copy Host">
+                    <div className="claim-copy-label" style={{ color: '#777777', fontSize: 10.5, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 6 }}>Host / Name</div>
+                    <div className="claim-copy-row" style={{ background: '#080808', border: '1px solid #181818', borderRadius: 0, padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <code className="claim-copy-val" style={{ flex: 1, color: '#ffffff', fontSize: 13, fontFamily: 'var(--mono)' }}>@</code>
+                      <button type="button" className={`claim-copy-btn ${copiedField === 'txt_host' ? 'copied' : ''}`} onClick={() => copyToClipboard('@', 'txt_host')} title="Copy Host" style={{ borderRadius: 0, background: '#141414', border: '1px solid #222222', color: '#ffffff', padding: '6px 10px', cursor: 'pointer' }}>
                         {copiedField === 'txt_host' ? <Check size={13}/> : <Copy size={13}/>}
                       </button>
                     </div>
                   </div>
                   <div className="claim-copy-field">
-                    <div className="claim-copy-label">TXT Value</div>
-                    <div className="claim-copy-row">
-                      <code className="claim-copy-val">{claimData.verificationCode}</code>
-                      <button type="button" className={`claim-copy-btn ${copiedField === 'txt_val' ? 'copied' : ''}`} onClick={() => copyToClipboard(claimData.verificationCode, 'txt_val')} title="Copy TXT Value">
+                    <div className="claim-copy-label" style={{ color: '#777777', fontSize: 10.5, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 6 }}>TXT Value</div>
+                    <div className="claim-copy-row" style={{ background: '#080808', border: '1px solid #181818', borderRadius: 0, padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <code className="claim-copy-val" style={{ flex: 1, color: '#ffffff', fontSize: 13, fontFamily: 'var(--mono)' }}>{claimData.verificationCode}</code>
+                      <button type="button" className={`claim-copy-btn ${copiedField === 'txt_val' ? 'copied' : ''}`} onClick={() => copyToClipboard(claimData.verificationCode, 'txt_val')} title="Copy TXT Value" style={{ borderRadius: 0, background: '#141414', border: '1px solid #222222', color: '#ffffff', padding: '6px 10px', cursor: 'pointer' }}>
                         {copiedField === 'txt_val' ? <Check size={13}/> : <Copy size={13}/>}
                       </button>
                     </div>
@@ -1452,21 +1487,21 @@ export default function WebsiteProfilePage() {
 
             {claimMethod === 'dns_cname' && (
               <div>
-                <div className="claim-copy-block">
+                <div className="claim-copy-block" style={{ display: 'flex', flexDirection: 'column', gap: 14, marginBottom: 20 }}>
                   <div className="claim-copy-field">
-                    <div className="claim-copy-label">Host / Subdomain</div>
-                    <div className="claim-copy-row">
-                      <code className="claim-copy-val">browsey-verify</code>
-                      <button type="button" className={`claim-copy-btn ${copiedField === 'cname_host' ? 'copied' : ''}`} onClick={() => copyToClipboard('browsey-verify', 'cname_host')} title="Copy Subdomain">
+                    <div className="claim-copy-label" style={{ color: '#777777', fontSize: 10.5, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 6 }}>Host / Subdomain</div>
+                    <div className="claim-copy-row" style={{ background: '#080808', border: '1px solid #181818', borderRadius: 0, padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <code className="claim-copy-val" style={{ flex: 1, color: '#ffffff', fontSize: 13, fontFamily: 'var(--mono)' }}>browsey-verify</code>
+                      <button type="button" className={`claim-copy-btn ${copiedField === 'cname_host' ? 'copied' : ''}`} onClick={() => copyToClipboard('browsey-verify', 'cname_host')} title="Copy Subdomain" style={{ borderRadius: 0, background: '#141414', border: '1px solid #222222', color: '#ffffff', padding: '6px 10px', cursor: 'pointer' }}>
                         {copiedField === 'cname_host' ? <Check size={13}/> : <Copy size={13}/>}
                       </button>
                     </div>
                   </div>
                   <div className="claim-copy-field">
-                    <div className="claim-copy-label">Target</div>
-                    <div className="claim-copy-row">
-                      <code className="claim-copy-val">verify.browsey.space</code>
-                      <button type="button" className={`claim-copy-btn ${copiedField === 'cname_val' ? 'copied' : ''}`} onClick={() => copyToClipboard('verify.browsey.space', 'cname_val')} title="Copy Target">
+                    <div className="claim-copy-label" style={{ color: '#777777', fontSize: 10.5, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 6 }}>Target</div>
+                    <div className="claim-copy-row" style={{ background: '#080808', border: '1px solid #181818', borderRadius: 0, padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <code className="claim-copy-val" style={{ flex: 1, color: '#ffffff', fontSize: 13, fontFamily: 'var(--mono)' }}>verify.browsey.space</code>
+                      <button type="button" className={`claim-copy-btn ${copiedField === 'cname_val' ? 'copied' : ''}`} onClick={() => copyToClipboard('verify.browsey.space', 'cname_val')} title="Copy Target" style={{ borderRadius: 0, background: '#141414', border: '1px solid #222222', color: '#ffffff', padding: '6px 10px', cursor: 'pointer' }}>
                         {copiedField === 'cname_val' ? <Check size={13}/> : <Copy size={13}/>}
                       </button>
                     </div>
@@ -1477,12 +1512,12 @@ export default function WebsiteProfilePage() {
 
             {claimMethod === 'html_tag' && (
               <div>
-                <div className="claim-copy-block">
+                <div className="claim-copy-block" style={{ display: 'flex', flexDirection: 'column', gap: 14, marginBottom: 20 }}>
                   <div className="claim-copy-field">
-                    <div className="claim-copy-label">HTML Meta Tag Snippet</div>
-                    <div className="claim-copy-row">
-                      <code className="claim-copy-val">{claimData.htmlTag?.snippet || `<meta name="browsey-verification" content="${claimData.verificationCode}">`}</code>
-                      <button type="button" className={`claim-copy-btn ${copiedField === 'html_snippet' ? 'copied' : ''}`} onClick={() => copyToClipboard(claimData.htmlTag?.snippet || `<meta name="browsey-verification" content="${claimData.verificationCode}">`, 'html_snippet')} title="Copy Snippet">
+                    <div className="claim-copy-label" style={{ color: '#777777', fontSize: 10.5, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 6 }}>HTML Meta Tag Snippet</div>
+                    <div className="claim-copy-row" style={{ background: '#080808', border: '1px solid #181818', borderRadius: 0, padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <code className="claim-copy-val" style={{ flex: 1, color: '#ffffff', fontSize: 13, fontFamily: 'var(--mono)' }}>{claimData.htmlTag?.snippet || `<meta name="browsey-verification" content="${claimData.verificationCode}">`}</code>
+                      <button type="button" className={`claim-copy-btn ${copiedField === 'html_snippet' ? 'copied' : ''}`} onClick={() => copyToClipboard(claimData.htmlTag?.snippet || `<meta name="browsey-verification" content="${claimData.verificationCode}">`, 'html_snippet')} title="Copy Snippet" style={{ borderRadius: 0, background: '#141414', border: '1px solid #222222', color: '#ffffff', padding: '6px 10px', cursor: 'pointer' }}>
                         {copiedField === 'html_snippet' ? <Check size={13}/> : <Copy size={13}/>}
                       </button>
                     </div>
@@ -1493,21 +1528,21 @@ export default function WebsiteProfilePage() {
 
             {claimMethod === 'html_file' && (
               <div>
-                <div className="claim-copy-block">
+                <div className="claim-copy-block" style={{ display: 'flex', flexDirection: 'column', gap: 14, marginBottom: 20 }}>
                   <div className="claim-copy-field">
-                    <div className="claim-copy-label">Filename</div>
-                    <div className="claim-copy-row">
-                      <code className="claim-copy-val">{claimData.htmlFile?.filename || `${claimData.verificationCode}.html`}</code>
-                      <button type="button" className={`claim-copy-btn ${copiedField === 'file_name' ? 'copied' : ''}`} onClick={() => copyToClipboard(claimData.htmlFile?.filename || `${claimData.verificationCode}.html`, 'file_name')} title="Copy Filename">
+                    <div className="claim-copy-label" style={{ color: '#777777', fontSize: 10.5, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 6 }}>Filename</div>
+                    <div className="claim-copy-row" style={{ background: '#080808', border: '1px solid #181818', borderRadius: 0, padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <code className="claim-copy-val" style={{ flex: 1, color: '#ffffff', fontSize: 13, fontFamily: 'var(--mono)' }}>{claimData.htmlFile?.filename || `${claimData.verificationCode}.html`}</code>
+                      <button type="button" className={`claim-copy-btn ${copiedField === 'file_name' ? 'copied' : ''}`} onClick={() => copyToClipboard(claimData.htmlFile?.filename || `${claimData.verificationCode}.html`, 'file_name')} title="Copy Filename" style={{ borderRadius: 0, background: '#141414', border: '1px solid #222222', color: '#ffffff', padding: '6px 10px', cursor: 'pointer' }}>
                         {copiedField === 'file_name' ? <Check size={13}/> : <Copy size={13}/>}
                       </button>
                     </div>
                   </div>
                   <div className="claim-copy-field">
-                    <div className="claim-copy-label">File Content</div>
-                    <div className="claim-copy-row">
-                      <code className="claim-copy-val">{claimData.htmlFile?.content || `browsey-site-verification: ${claimData.verificationCode}`}</code>
-                      <button type="button" className={`claim-copy-btn ${copiedField === 'file_val' ? 'copied' : ''}`} onClick={() => copyToClipboard(claimData.htmlFile?.content || `browsey-site-verification: ${claimData.verificationCode}`, 'file_val')} title="Copy File Content">
+                    <div className="claim-copy-label" style={{ color: '#777777', fontSize: 10.5, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 6 }}>File Content</div>
+                    <div className="claim-copy-row" style={{ background: '#080808', border: '1px solid #181818', borderRadius: 0, padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <code className="claim-copy-val" style={{ flex: 1, color: '#ffffff', fontSize: 13, fontFamily: 'var(--mono)' }}>{claimData.htmlFile?.content || `browsey-site-verification: ${claimData.verificationCode}`}</code>
+                      <button type="button" className={`claim-copy-btn ${copiedField === 'file_val' ? 'copied' : ''}`} onClick={() => copyToClipboard(claimData.htmlFile?.content || `browsey-site-verification: ${claimData.verificationCode}`, 'file_val')} title="Copy File Content" style={{ borderRadius: 0, background: '#141414', border: '1px solid #222222', color: '#ffffff', padding: '6px 10px', cursor: 'pointer' }}>
                         {copiedField === 'file_val' ? <Check size={13}/> : <Copy size={13}/>}
                       </button>
                     </div>
@@ -1517,7 +1552,7 @@ export default function WebsiteProfilePage() {
             )}
 
             {claimStatusMsg && (
-              <div style={{ padding: '10px 14px', borderRadius: 12, fontSize: 13, marginBottom: 16, background: claimStatusMsg.toLowerCase().startsWith('ownership verified') ? 'rgba(16,185,129,0.1)' : 'rgba(239,68,68,0.1)', color: claimStatusMsg.toLowerCase().startsWith('ownership verified') ? '#10b981' : '#ef4444', fontWeight: 500 }}>
+              <div style={{ padding: '10px 14px', borderRadius: 0, fontSize: 13, marginBottom: 16, background: claimStatusMsg.toLowerCase().startsWith('ownership verified') ? 'rgba(16,185,129,0.1)' : 'rgba(239,68,68,0.1)', color: claimStatusMsg.toLowerCase().startsWith('ownership verified') ? '#10b981' : '#ef4444', fontWeight: 500 }}>
                 {claimStatusMsg}
               </div>
             )}
@@ -1527,7 +1562,7 @@ export default function WebsiteProfilePage() {
                 type="button"
                 className="outline-button"
                 onClick={() => setClaimModalOpen(false)}
-                style={{ height: 34, padding: '0 16px', borderRadius: 18, fontSize: 12.5, fontWeight: 500 }}
+                style={{ height: 34, padding: '0 16px', borderRadius: 0, fontSize: 12.5, fontWeight: 500, background: '#080808', border: '1px solid #181818', color: '#ffffff' }}
               >
                 Cancel
               </button>
@@ -1536,7 +1571,7 @@ export default function WebsiteProfilePage() {
                 className="dark-button"
                 onClick={handleVerifyClaim}
                 disabled={verifying}
-                style={{ height: 34, padding: '0 18px', borderRadius: 18, fontSize: 12.5, fontWeight: 600 }}
+                style={{ height: 34, padding: '0 18px', borderRadius: 0, fontSize: 12.5, fontWeight: 600, background: '#ffffff', color: '#000000', border: 'none' }}
               >
                 {verifying ? 'Verifying...' : 'Verify Ownership'}
               </button>

@@ -316,9 +316,6 @@ export default function EditProfilePage() {
             <div className="ep-preview-content">
               <div className="ep-preview-avatar-area">
                 <img src={avatarPreview} alt="Avatar" className="ep-preview-avatar" />
-                {user.isVerified && (
-                  <div className="ep-preview-verified-badge">✓</div>
-                )}
               </div>
 
               <div className="ep-preview-info">

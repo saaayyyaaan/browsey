@@ -5,6 +5,26 @@ export function getFaviconUrl(websiteUrl) {
   } catch { return ''; }
 }
 
+export function getWebsiteLogo(site) {
+  if (!site) return '';
+  if (site.favicon && site.favicon !== 'null' && site.favicon !== 'undefined') return site.favicon;
+  if (site.logoUrl && site.logoUrl !== 'null' && site.logoUrl !== 'undefined') return site.logoUrl;
+  if (site.logo && site.logo !== 'null' && site.logo !== 'undefined') return site.logo;
+
+  if (site.url) {
+    try {
+      let raw = String(site.url).trim().toLowerCase();
+      if (!/^https?:\/\//i.test(raw)) raw = 'https://' + raw;
+      const host = new URL(raw).hostname.replace(/^www\./, '');
+      if (host) return `https://www.google.com/s2/favicons?domain=${host}&sz=128`;
+    } catch (e) {}
+  }
+  if (site.slug) {
+    return `https://www.google.com/s2/favicons?domain=${site.slug}.com&sz=128`;
+  }
+  return '';
+}
+
 export function getInitialAvatar(name) {
   const letter = name.charAt(0).toUpperCase();
   return `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="%23e5e5e0"/><text x="32" y="40" font-family="system-ui" font-size="28" font-weight="600" text-anchor="middle" fill="%2375756e">${letter}</text></svg>`;

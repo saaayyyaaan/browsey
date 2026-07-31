@@ -102,7 +102,7 @@ export default function ReviewCard({
 
   return (
     <div className="review-node">
-      <article className="review-card" style={{ background: 'var(--card-bg)', border: '1px solid var(--border)', borderRadius: 14, padding: '16px 20px', marginBottom: 6 }}>
+      <article className="review-card" style={{ background: 'var(--card-bg)', border: '1px solid var(--border)', borderRadius: 0, padding: '16px 20px', marginBottom: 6 }}>
         <div className="review-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
           <Link to={`/profile/${review.username || ''}`} style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: 'inherit' }}>
             <img src={review.userAvatar || getInitialAvatar(review.userName || review.username || 'U')} alt="" className="review-avatar" style={{ width: 34, height: 34, borderRadius: '50%', objectFit: 'cover' }} loading="lazy" />
@@ -142,7 +142,7 @@ export default function ReviewCard({
         {review.title && <h4 style={{ margin: '4px 0 4px', fontSize: 13.5, fontWeight: 600, color: 'var(--ink)' }}>{review.title}</h4>}
         {review.body && <p className="review-body-text">{review.body}</p>}
 
-        <div className="review-foot">
+        <div className="review-foot" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <button
             type="button"
             className={`helpful-btn review-action-btn ${isVoted ? 'voted' : ''}`}
@@ -150,16 +150,22 @@ export default function ReviewCard({
             disabled={isOwnReview}
             title={isOwnReview ? "You cannot vote on your own review" : "Mark review as helpful"}
             style={{
-              background: isVoted ? 'var(--ink)' : 'var(--card-bg)',
-              color: isVoted ? 'var(--paper)' : isOwnReview ? 'var(--muted)' : 'var(--ink)',
-              border: isVoted ? '1px solid var(--ink)' : '1px solid var(--border)',
-              borderRadius: 20,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '5px 12px',
+              fontSize: 12,
+              fontWeight: 500,
+              background: isVoted ? 'rgba(225, 29, 72, 0.15)' : '#141414',
+              color: isVoted ? '#fb7185' : isOwnReview ? '#666666' : '#cccccc',
+              border: isVoted ? '1px solid rgba(225, 29, 72, 0.4)' : '1px solid #282828',
+              borderRadius: 0,
               cursor: isOwnReview ? 'not-allowed' : 'pointer',
               opacity: isOwnReview ? 0.6 : 1,
               transition: 'all 0.15s ease'
             }}
           >
-            <Heart size={12} filled={isVoted} style={{ color: isVoted ? 'var(--paper)' : 'currentColor' }} />
+            <Heart size={12} filled={isVoted} style={{ color: isVoted ? '#fb7185' : 'currentColor' }} />
             <span>Helpful ({review.helpfulCount || 0})</span>
           </button>
 
@@ -168,10 +174,16 @@ export default function ReviewCard({
             className="reply-btn review-action-btn"
             onClick={handleReplyClick}
             style={{
-              background: 'var(--card-bg)',
-              color: 'var(--muted)',
-              border: '1px solid var(--border)',
-              borderRadius: 20,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '5px 12px',
+              fontSize: 12,
+              fontWeight: 500,
+              background: '#141414',
+              color: '#cccccc',
+              border: '1px solid #282828',
+              borderRadius: 0,
               cursor: 'pointer',
               transition: 'all 0.15s ease'
             }}
@@ -187,11 +199,19 @@ export default function ReviewCard({
               onClick={handleDeleteClick}
               disabled={isDeleting}
               style={{
-                background: 'transparent',
-                color: isDeleting ? 'var(--ink)' : 'var(--muted)',
-                border: 'none',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '5px 12px',
+                fontSize: 12,
+                fontWeight: 500,
+                background: '#141414',
+                color: isDeleting ? '#666666' : '#cccccc',
+                border: '1px solid #282828',
+                borderRadius: 0,
                 cursor: isDeleting ? 'not-allowed' : 'pointer',
                 opacity: isDeleting ? 0.7 : 1,
+                transition: 'all 0.15s ease'
               }}
               title={isMainReview ? "Delete review" : "Delete reply"}
             >
@@ -212,7 +232,7 @@ export default function ReviewCard({
 
         {/* Inline Reply Form */}
         {replying && (
-          <form onSubmit={handleReplySubmit} className="review-reply-form">
+          <form onSubmit={handleReplySubmit} className="review-reply-form" style={{ background: '#050505', border: '1px solid #181818', borderRadius: 0 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
               <span style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 600 }}>REPLY COMMENT <span style={{ color: '#ef4444' }}>*</span></span>
               {replyError && <span style={{ color: '#ef4444', fontSize: 11, fontWeight: 500 }}>Please enter a comment reply</span>}
@@ -224,7 +244,10 @@ export default function ReviewCard({
               className="sp-textarea review-reply-textarea"
               rows={2}
               style={{
-                border: replyError ? '1.5px solid #ef4444' : '1px solid var(--border)',
+                border: replyError ? '1.5px solid #ef4444' : '1px solid #1e1e1e',
+                background: '#0c0c0c',
+                color: '#ffffff',
+                borderRadius: 0,
                 boxShadow: replyError ? '0 0 0 3px rgba(239, 68, 68, 0.15)' : 'none',
               }}
               autoFocus
@@ -234,6 +257,7 @@ export default function ReviewCard({
                 type="button"
                 className="outline-button"
                 onClick={() => setReplying(false)}
+                style={{ borderRadius: 0 }}
               >
                 Cancel
               </button>
@@ -241,6 +265,7 @@ export default function ReviewCard({
                 type="submit"
                 className="dark-button"
                 disabled={submittingReply}
+                style={{ borderRadius: 0 }}
               >
                 {submittingReply ? 'Posting...' : 'Post Reply'}
               </button>

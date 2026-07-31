@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Arrow, Spark, Check, Upload, Image as ImageIcon, ChevronDown } from '../components/Icons';
+import { Arrow, Spark, Check, Upload, Image as ImageIcon, ChevronDown, Zap, TrendUp, Globe, Shield } from '../components/Icons';
 import { useStore } from '../store';
 import * as api from '../api';
 import ImageCropModal from '../components/ImageCropModal';
@@ -237,23 +237,44 @@ export default function SubmitPage() {
       </div>
 
       {!submitted ? (
-        <div className="submit-form-card">
+        <div className="submit-form-card" style={{ background: '#050505', border: '1px solid #181818', borderRadius: 0, padding: '32px' }}>
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             {error && (
-              <div style={{ padding: '12px 16px', background: 'rgba(225, 29, 72, 0.08)', border: '1px solid rgba(225, 29, 72, 0.25)', borderRadius: 12, color: '#e11d48', fontSize: 13, fontWeight: 500, lineHeight: 1.5 }}>
+              <div style={{ padding: '12px 16px', background: 'rgba(225, 29, 72, 0.08)', border: '1px solid rgba(225, 29, 72, 0.25)', borderRadius: 0, color: '#e11d48', fontSize: 13, fontWeight: 500, lineHeight: 1.5 }}>
                 {error}
               </div>
             )}
-            <div className="submit-url-bar">
+            <div className="submit-url-bar" style={{ display: 'flex', gap: 10, alignItems: 'center', width: '100%' }}>
               <input
                 type="text"
                 value={url}
                 onChange={e => { setUrl(e.target.value); if (validationErrors.url) setValidationErrors(prev => ({...prev, url: undefined})); }}
-                placeholder="Paste website URL..."
+                placeholder="Paste website URL (e.g. https://linear.app)..."
                 className="submit-url-input"
-                style={validationErrors.url ? { border: '1.5px solid #ef4444', boxShadow: '0 0 0 3px rgba(239, 68, 68, 0.15)' } : {}}
+                style={{
+                  height: 42,
+                  borderRadius: 0,
+                  background: '#080808',
+                  border: validationErrors.url ? '1.5px solid #ef4444' : '1px solid #282828',
+                  boxShadow: validationErrors.url ? '0 0 0 3px rgba(239, 68, 68, 0.15)' : 'none',
+                  fontSize: 13.5
+                }}
               />
-              <button type="button" className="dark-button submit-fetch-btn" onClick={handleFetch} disabled={fetching || !url.trim()}>
+              <button
+                type="button"
+                className="dark-button submit-fetch-btn"
+                onClick={handleFetch}
+                disabled={fetching || !url.trim()}
+                style={{
+                  height: 42,
+                  padding: '0 18px',
+                  borderRadius: 0,
+                  fontSize: 13,
+                  fontWeight: 600,
+                  whiteSpace: 'nowrap',
+                  flexShrink: 0
+                }}
+              >
                 {fetching ? 'Fetching...' : 'Fetch Info'} {!fetching && <Arrow />}
               </button>
             </div>
@@ -268,7 +289,7 @@ export default function SubmitPage() {
                 <div
                   className="ep-avatar-box-minimal"
                   onClick={() => logoInputRef.current?.click()}
-                  style={{ width: 84, height: 84, borderRadius: 20, cursor: 'pointer', position: 'relative', overflow: 'hidden', border: '1px solid var(--line)', background: 'var(--card-bg)' }}
+                  style={{ width: 84, height: 84, borderRadius: 0, cursor: 'pointer', position: 'relative', overflow: 'hidden', border: '1px dashed #282828', background: '#0E0E0E' }}
                 >
                   {logoUrl ? (
                     <img
@@ -286,7 +307,7 @@ export default function SubmitPage() {
                       }}
                     />
                   ) : (
-                    <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--subtle)', color: 'var(--muted)', fontWeight: 700, fontSize: 24 }}>
+                    <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#0E0E0E', color: 'var(--muted)', fontWeight: 700, fontSize: 24 }}>
                       {(name || preview?.name || 'W').charAt(0)}
                     </div>
                   )}
@@ -297,26 +318,21 @@ export default function SubmitPage() {
                         type="button"
                         className="ep-hover-remove-btn"
                         onClick={(e) => { e.stopPropagation(); setLogoUrl(''); }}
+                        style={{ borderRadius: 0 }}
                       >
                         Remove
                       </button>
                     )}
                   </div>
                 </div>
-                <input
-                  type="file"
-                  ref={logoInputRef}
-                  onChange={handleLogoFileSelect}
-                  accept="image/*"
-                  style={{ display: 'none' }}
-                />
+                <input type="file" ref={logoInputRef} onChange={handleLogoFileSelect} accept="image/*" style={{ display: 'none' }} />
               </div>
 
-              {/* Website Cover Art Image (3:1 Widescreen) */}
+              {/* Cover Art Image */}
               <div className="sp-field-group">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
-                  <span className="sp-label" style={{ margin: 0 }}>Website Cover Art (3:1 Widescreen)</span>
-                  <span style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 500 }}>Max 10MB</span>
+                  <span className="sp-label" style={{ margin: 0 }}>Cover Art Banner</span>
+                  <span style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 500 }}>3:1 Aspect Ratio (e.g. 1200x400)</span>
                 </div>
                 <div
                   className="ep-banner-box-minimal"
@@ -324,41 +340,39 @@ export default function SubmitPage() {
                   style={{
                     width: '100%',
                     aspectRatio: '3 / 1',
-                    maxHeight: 'none',
-                    borderRadius: 20,
+                    maxHeight: 200,
+                    borderRadius: 0,
                     cursor: 'pointer',
                     position: 'relative',
                     overflow: 'hidden',
-                    border: '1px solid var(--line)',
-                    background: coverImageUrl ? `url(${coverImageUrl}) center/cover no-repeat` : '#f7f7f4',
+                    border: '1px dashed #282828',
+                    background: coverImageUrl ? `url(${coverImageUrl}) center/cover no-repeat` : '#0E0E0E',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
                   }}
                 >
                   {!coverImageUrl && (
-                    <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, color: 'var(--muted)' }}>
-                      <Upload size={22} />
-                      <span style={{ fontSize: 13, fontWeight: 600 }}>Click to upload cover art image</span>
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, color: 'var(--muted)' }}>
+                      <Upload size={20} />
+                      <span style={{ fontSize: 12.5, fontWeight: 600 }}>Click to upload cover art image</span>
                     </div>
                   )}
-                  <div className="ep-media-hover-overlay">
-                    <span className="ep-hover-action-text">{uploadingImage ? 'Uploading...' : 'Change'}</span>
-                    {coverImageUrl && (
+                  {coverImageUrl && (
+                    <div className="ep-media-hover-overlay">
+                      <span className="ep-hover-action-text">{uploadingImage ? 'Uploading...' : 'Change Cover'}</span>
                       <button
                         type="button"
                         className="ep-hover-remove-btn"
                         onClick={(e) => { e.stopPropagation(); setCoverImageUrl(''); }}
+                        style={{ borderRadius: 0 }}
                       >
-                        Remove
+                        Remove Cover
                       </button>
-                    )}
-                  </div>
+                    </div>
+                  )}
                 </div>
-                <input
-                  type="file"
-                  ref={coverInputRef}
-                  onChange={handleCoverFileSelect}
-                  accept="image/*"
-                  style={{ display: 'none' }}
-                />
+                <input type="file" ref={coverInputRef} onChange={handleCoverFileSelect} accept="image/*" style={{ display: 'none' }} />
               </div>
 
               {/* Website Name */}
@@ -373,27 +387,9 @@ export default function SubmitPage() {
                   onChange={e => { setName(e.target.value); if (validationErrors.name) setValidationErrors(prev => ({...prev, name: undefined})); }}
                   placeholder="e.g. Linear"
                   className="sp-input"
-                  style={validationErrors.name ? { border: '1.5px solid #ef4444', boxShadow: '0 0 0 3px rgba(239, 68, 68, 0.15)' } : {}}
+                  style={{ background: '#0E0E0E', borderRadius: 0 }}
                 />
               </div>
-
-              {/* Category Selector */}
-              {categoriesList.length > 0 && (
-                <div className="sp-field-group">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span className="sp-label">Category <span style={{ color: '#ef4444' }}>*</span></span>
-                    {validationErrors.categoryId && <span style={{ color: '#ef4444', fontSize: 11.5, fontWeight: 500 }}>Required</span>}
-                  </div>
-                  <div style={validationErrors.categoryId ? { border: '1.5px solid #ef4444', borderRadius: 12 } : {}}>
-                    <CustomSelect
-                      value={categoryId}
-                      onChange={val => { setCategoryId(val); if (validationErrors.categoryId) setValidationErrors(prev => ({...prev, categoryId: undefined})); }}
-                      options={categoriesList}
-                      placeholder="Select a category"
-                    />
-                  </div>
-                </div>
-              )}
 
               {/* Short Tagline */}
               <div className="sp-field-group">
@@ -407,7 +403,21 @@ export default function SubmitPage() {
                   onChange={e => { setTagline(e.target.value); if (validationErrors.tagline) setValidationErrors(prev => ({...prev, tagline: undefined})); }}
                   placeholder="e.g. Purpose-built tool for modern software development"
                   className="sp-input"
-                  style={validationErrors.tagline ? { border: '1.5px solid #ef4444', boxShadow: '0 0 0 3px rgba(239, 68, 68, 0.15)' } : {}}
+                  style={{ background: '#0E0E0E', borderRadius: 0 }}
+                />
+              </div>
+
+              {/* Category */}
+              <div className="sp-field-group">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span className="sp-label">Category <span style={{ color: '#ef4444' }}>*</span></span>
+                  {validationErrors.categoryId && <span style={{ color: '#ef4444', fontSize: 11.5, fontWeight: 500 }}>Required</span>}
+                </div>
+                <CustomSelect
+                  value={categoryId}
+                  onChange={val => { setCategoryId(val); if (validationErrors.categoryId) setValidationErrors(prev => ({...prev, categoryId: undefined})); }}
+                  options={categoriesList.map(c => ({ value: c.id, label: c.name }))}
+                  placeholder="Select Category"
                 />
               </div>
 
@@ -423,7 +433,7 @@ export default function SubmitPage() {
                   value={description}
                   onChange={e => { setDescription(e.target.value); if (validationErrors.description) setValidationErrors(prev => ({...prev, description: undefined})); }}
                   className="sp-textarea"
-                  style={validationErrors.description ? { border: '1.5px solid #ef4444', boxShadow: '0 0 0 3px rgba(239, 68, 68, 0.15)' } : {}}
+                  style={{ background: '#0E0E0E', borderRadius: 0 }}
                 />
               </div>
 
@@ -450,11 +460,12 @@ export default function SubmitPage() {
                   onChange={e => setTags(e.target.value)}
                   placeholder="e.g. ai, productivity, developer-tools, design"
                   className="sp-input"
+                  style={{ background: '#0E0E0E', borderRadius: 0 }}
                 />
                 {tags.trim() && (
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
                     {tags.split(',').map(t => t.trim().toLowerCase().replace(/^#/, '')).filter(Boolean).slice(0, 5).map((tag, idx) => (
-                      <span key={idx} style={{ fontSize: 11.5, padding: '3px 10px', borderRadius: 14, background: 'var(--card-bg)', border: '1px solid var(--border)', color: 'var(--ink)', fontWeight: 500 }}>
+                      <span key={idx} style={{ fontSize: 11.5, padding: '3px 10px', borderRadius: 0, background: '#0E0E0E', border: '1px solid #282828', color: 'var(--ink)', fontWeight: 500 }}>
                         #{tag}
                       </span>
                     ))}
@@ -463,12 +474,12 @@ export default function SubmitPage() {
               </div>
 
               {/* Ownership Verification Notice */}
-              <div className="submit-verify-notice">
+              <div className="submit-verify-notice" style={{ background: '#0E0E0E', border: '1px solid #282828', borderRadius: 0, padding: 18 }}>
                 <div style={{
                   width: 28,
                   height: 28,
-                  borderRadius: 8,
-                  background: 'rgba(0, 0, 0, 0.04)',
+                  borderRadius: 0,
+                  background: 'rgba(255, 255, 255, 0.05)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -487,20 +498,85 @@ export default function SubmitPage() {
                 </div>
               </div>
 
-              <button type="submit" className="dark-button full" disabled={submitting || uploadingImage} style={{ height: 54, borderRadius: 16, fontSize: 15, fontWeight: 600, marginTop: 4 }}>
-                {submitting ? 'Publishing...' : 'Publish'}
+              <button type="submit" className="dark-button full" disabled={submitting || uploadingImage} style={{ height: 48, borderRadius: 0, fontSize: 14.5, fontWeight: 600, marginTop: 4 }}>
+                {submitting ? 'Publishing...' : 'Publish Website'}
               </button>
             </>}
           </form>
         </div>
       ) : (
-        <div className="submit-success">
-          <div className="success-icon"><Check size={32}/></div>
+        <div className="submit-success" style={{ background: '#050505', border: '1px solid #181818', padding: 48, textAlign: 'center', borderRadius: 0 }}>
+          <div className="success-icon" style={{ borderRadius: 0 }}><Check size={32}/></div>
           <h2>Website Published!</h2>
-          <p>Your website is now live in the Browsey directory.</p>
-          <Link to="/explore" className="outline-button">Continue exploring <Arrow /></Link>
+          <p style={{ color: 'var(--muted)', marginBottom: 20 }}>Your website is now live in the Browsey directory.</p>
+          <Link to="/explore" className="outline-button" style={{ borderRadius: 0 }}>Continue exploring <Arrow /></Link>
         </div>
       )}
+
+      {/* Useful Perks Grid Section (2x2 Tetris Layout, SVG Icons, Hover Float) */}
+      <div className="submit-perks-grid" style={{ marginTop: 36, display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12 }}>
+        {[
+          {
+            icon: <Zap size={16} style={{ color: 'var(--ink)' }} />,
+            title: 'Instant Auto-Fill',
+            desc: 'Auto-detects title, tagline, description, favicon, and cover art directly from URL meta tags.'
+          },
+          {
+            icon: <TrendUp size={16} style={{ color: 'var(--ink)' }} />,
+            title: 'Targeted Discovery',
+            desc: 'Showcase your web tool directly to thousands of active designers, developers, and creators.'
+          },
+          {
+            icon: <Globe size={16} style={{ color: 'var(--ink)' }} />,
+            title: 'SEO Backlink',
+            desc: 'Gain high-authority directory visibility and clean backlinks to boost your website domain.'
+          },
+          {
+            icon: <Shield size={16} style={{ color: 'var(--ink)' }} />,
+            title: 'Ownership Verification',
+            desc: 'Verify domain ownership anytime via DNS TXT or meta tag to edit and manage your listing.'
+          }
+        ].map((perk, i) => (
+          <div key={i} className="submit-perk-card">
+            <div style={{
+              width: 32,
+              height: 32,
+              borderRadius: 0,
+              background: '#0E0E0E',
+              border: '1px solid #282828',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginBottom: 10
+            }}>
+              {perk.icon}
+            </div>
+            <h4 style={{ margin: '0 0 4px', fontSize: 14, fontWeight: 600, color: 'var(--ink)' }}>{perk.title}</h4>
+            <p style={{ margin: 0, fontSize: 12.5, color: 'var(--muted)', lineHeight: 1.45 }}>{perk.desc}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* Frequently Asked Questions Section */}
+      <div style={{ marginTop: 24, background: '#050505', border: '1px solid #181818', padding: '24px 28px', borderRadius: 0 }}>
+        <h3 style={{ fontFamily: 'var(--serif)', fontSize: 21, fontWeight: 400, color: 'var(--ink)', margin: '0 0 14px' }}>
+          Frequently asked <em>questions.</em>
+        </h3>
+        <div className="submit-faq-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
+          <div>
+            <h4 style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)', margin: '0 0 4px' }}>Is listing a website free?</h4>
+            <p style={{ fontSize: 12, color: 'var(--muted)', margin: 0, lineHeight: 1.45 }}>Yes, listing your website or web tool on Browsey is 100% free for all creators and developers.</p>
+          </div>
+          <div>
+            <h4 style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)', margin: '0 0 4px' }}>Can I edit my listing later?</h4>
+            <p style={{ fontSize: 12, color: 'var(--muted)', margin: 0, lineHeight: 1.45 }}>Yes! After submitting, click "Verify Ownership" on your website page to claim ownership and edit anytime.</p>
+          </div>
+          <div>
+            <h4 style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)', margin: '0 0 4px' }}>What metadata is auto-detected?</h4>
+            <p style={{ fontSize: 12, color: 'var(--muted)', margin: 0, lineHeight: 1.45 }}>Our auto-scraper extracts OpenGraph title, meta description, high-res favicon, and cover art image automatically.</p>
+          </div>
+        </div>
+      </div>
 
       {/* Image Crop Modal for Custom Cover & Logo Uploads */}
       {cropModal.open && (

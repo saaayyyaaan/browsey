@@ -47,6 +47,7 @@ export default function Footer() {
           <Link to="/collections">Collections</Link>
           <Link to="/categories">Categories</Link>
           <Link to="/trending">Trending</Link>
+          <Link to="/blog">Blog</Link>
         </div>
         <div>
           <span>COMMUNITY & LEGAL</span>

@@ -52,6 +52,37 @@ export default function CollectionDetailPage() {
         }
         if (isMounted) {
           setCol(cData);
+          document.title = `${cData.title} — Curated Collection on Browsey`;
+
+          const schemaId = 'dynamic-collection-jsonld';
+          let script = document.getElementById(schemaId);
+          if (!script) {
+            script = document.createElement('script');
+            script.id = schemaId;
+            script.type = 'application/ld+json';
+            document.head.appendChild(script);
+          }
+
+          const schemaData = {
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            "name": cData.title,
+            "description": cData.description || "Curated collection of websites on Browsey",
+            "url": window.location.href,
+            "mainEntity": {
+              "@type": "ItemList",
+              "numberOfItems": (cData.websites || []).length,
+              "itemListElement": (cData.websites || []).map((s, idx) => ({
+                "@type": "ListItem",
+                "position": idx + 1,
+                "name": s.name,
+                "url": s.url
+              }))
+            }
+          };
+
+          script.textContent = JSON.stringify(schemaData);
+
           if (cData.websites && cData.websites.length > 0) {
             setSites(cData.websites);
           }
@@ -328,7 +359,7 @@ export default function CollectionDetailPage() {
             width: '100%',
             aspectRatio: '3 / 1',
             maxHeight: 380,
-            borderRadius: 24,
+            borderRadius: 0,
             overflow: 'hidden',
             border: '1px solid var(--border)',
             background: 'var(--card-bg)',
@@ -336,7 +367,7 @@ export default function CollectionDetailPage() {
             boxShadow: 'var(--shadow-sm)'
           }}
         >
-          <img src={col.coverImageUrl || col.coverImage} alt={col.title} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+          <img src={col.coverImageUrl || col.coverImage} alt={col.title} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', borderRadius: 0 }} />
         </div>
       )}
 
@@ -356,7 +387,7 @@ export default function CollectionDetailPage() {
               </p>
             )}
 
-            {/* Tags Pills */}
+            {/* Tags Pills (Preserved Rounded Corners) */}
             {Array.isArray(col.tags) && col.tags.length > 0 && (
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 18 }}>
                 {col.tags.map((tag, idx) => (
@@ -416,7 +447,7 @@ export default function CollectionDetailPage() {
             </div>
           </div>
 
-          {/* Action Buttons Row */}
+          {/* Action Buttons Row (Sharp Edges) */}
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginTop: 4 }}>
             {!isCreator && (
               <button
@@ -426,7 +457,7 @@ export default function CollectionDetailPage() {
                 style={{
                   height: 36,
                   padding: '0 18px',
-                  borderRadius: 20,
+                  borderRadius: 0,
                   fontSize: 12.5,
                   fontWeight: 500,
                   display: 'inline-flex',
@@ -450,7 +481,7 @@ export default function CollectionDetailPage() {
               style={{
                 height: 36,
                 padding: '0 16px',
-                borderRadius: 20,
+                borderRadius: 0,
                 fontSize: 12.5,
                 fontWeight: 500,
                 display: 'inline-flex',
@@ -476,7 +507,7 @@ export default function CollectionDetailPage() {
                   style={{
                     height: 36,
                     padding: '0 16px',
-                    borderRadius: 20,
+                    borderRadius: 0,
                     fontSize: 12.5,
                     fontWeight: 500,
                     display: 'inline-flex',
@@ -500,7 +531,7 @@ export default function CollectionDetailPage() {
                   style={{
                     height: 36,
                     padding: '0 18px',
-                    borderRadius: 20,
+                    borderRadius: 0,
                     fontSize: 12.5,
                     fontWeight: 600,
                     textDecoration: 'none'
@@ -515,7 +546,7 @@ export default function CollectionDetailPage() {
                   style={{
                     height: 36,
                     padding: '0 16px',
-                    borderRadius: 20,
+                    borderRadius: 0,
                     fontSize: 12.5,
                     fontWeight: 500,
                     display: 'inline-flex',

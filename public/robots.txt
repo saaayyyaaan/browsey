@@ -1,0 +1,23 @@
+# robots.txt for https://browsey.space
+User-agent: *
+Allow: /
+Disallow: /settings/
+Disallow: /reset-password
+
+# AI Search Crawlers & LLM Scrapers
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://browsey.space/sitemap.xml

@@ -164,10 +164,6 @@ export default function ExplorePage() {
                   </>}
                 </div>
               </div>
-              <div className="view-toggle" aria-label="View layout">
-                <button className={view === 'grid' ? 'active' : ''} onClick={() => setView('grid')} aria-label="Grid view"><Grid size={13}/></button>
-                <button className={view === 'list' ? 'active' : ''} onClick={() => setView('list')} aria-label="List view"><ListIcon size={13}/></button>
-              </div>
             </div>
 
             {showFilter && <div className="filter-panel">
@@ -194,7 +190,7 @@ export default function ExplorePage() {
 
         <div className="explore-main">
           {loading && results.length === 0 ? (
-            <div className={view === 'grid' ? 'site-grid' : 'site-list'}>
+            <div className="site-grid">
               {Array.from({ length: 6 }).map((_, i) => (
                 <div key={i} className="skeleton-card">
                   <div className="skeleton-cover" />
@@ -213,7 +209,7 @@ export default function ExplorePage() {
               ))}
             </div>
           ) : (
-            <div className={view === 'grid' ? 'site-grid' : 'site-list'}>
+            <div className="site-grid">
               {results.slice(0, visibleCount).map((s, idx) => <WebsiteCard key={s.id || s.slug || idx} site={s} />)}
             </div>
           )}
