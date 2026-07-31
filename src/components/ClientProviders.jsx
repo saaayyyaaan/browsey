@@ -10,6 +10,8 @@ import { useStore } from '../store';
 import * as api from '../api';
 import WaitlistPage from '../views/WaitlistPage';
 
+import GlobalBackground from './GlobalBackground';
+
 export default function ClientProviders({ children }) {
   const [mounted, setMounted] = useState(false);
   const { setUser, user } = useStore();
@@ -61,6 +63,7 @@ export default function ClientProviders({ children }) {
 
   return (
     <>
+      <GlobalBackground />
       <Navbar />
       <SearchCommand />
       <AuthModal />
