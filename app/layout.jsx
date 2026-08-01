@@ -1,6 +1,8 @@
 import React, { Suspense } from 'react';
 import './globals.css';
 import ClientProviders from '../src/components/ClientProviders';
+import { Analytics } from '@vercel/analytics/next';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 
 export const metadata = {
   title: {
@@ -56,6 +58,8 @@ export default function RootLayout({ children }) {
             {children}
           </ClientProviders>
         </Suspense>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

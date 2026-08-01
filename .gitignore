@@ -18,10 +18,8 @@ Thumbs.db
 claude-seo/
 
 
-# OpenNext & Build output
+# OpenNext
 .open-next
-out/
-scratch/
 
 # wrangler files
 .wrangler
