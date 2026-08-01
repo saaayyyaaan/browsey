@@ -1,7 +1,8 @@
 import CollectionDetailPage from '../../../src/views/CollectionDetailPage';
 
 export async function generateMetadata({ params }) {
-  const id = params?.id || '';
+  const resolved = await params;
+  const id = resolved?.id || '';
   let title = 'Curated Collection';
   let description = 'Hand-picked websites collection on Browsey.';
 

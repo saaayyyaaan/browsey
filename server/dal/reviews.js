@@ -46,6 +46,12 @@ export async function getReviewsByUser(userId) {
   .orderBy(desc(reviews.createdAt));
 }
 
+/** Get review by ID */
+export async function getReviewById(id) {
+  const [review] = await db.select().from(reviews).where(eq(reviews.id, id)).limit(1);
+  return review || null;
+}
+
 /** Get recent reviews across all websites */
 export async function getRecentReviews(limit = 5) {
   return db.select({

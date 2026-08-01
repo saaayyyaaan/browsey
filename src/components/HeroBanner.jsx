@@ -1,64 +1,15 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React from 'react';
 import { Link } from '../compat/router';
 import { Search } from './Icons';
 import { useStore } from '../store';
-import Particles, { ParticlesProvider } from '@tsparticles/react';
-import { loadSlim } from '@tsparticles/slim';
-
-const initParticles = async (engine) => {
-  await loadSlim(engine);
-};
 
 export default function HeroBanner() {
   const { setSearchOpen } = useStore();
 
-  // Subtle monochrome starfield with mouse parallax
-  const particlesOptions = useMemo(() => ({
-    fullScreen: { enable: false },
-    fpsLimit: 60,
-    detectRetina: true,
-    background: { color: 'transparent' },
-    particles: {
-      number: { value: 70, density: { enable: true } },
-      color: { value: '#ffffff' },
-      shape: { type: 'circle' },
-      size: { value: { min: 0.4, max: 1.6 } },
-      opacity: {
-        value: { min: 0.05, max: 0.4 },
-        animation: { enable: true, speed: 0.6, sync: false },
-      },
-      move: {
-        enable: true,
-        speed: 0.25,
-        direction: 'none',
-        random: true,
-        straight: false,
-        outModes: { default: 'out' },
-      },
-      links: { enable: false },
-    },
-    interactivity: {
-      events: { onHover: { enable: true, mode: 'parallax' } },
-      modes: { parallax: { enable: true, force: 12, smooth: 20 } },
-    },
-  }), []);
-
   return (
     <section className="hero-banner">
-      <div className="hero-banner__bg-base" />
-      <div className="hero-banner__grid" />
-      <div className="hero-banner__orb hero-banner__orb--1" />
-      <div className="hero-banner__orb hero-banner__orb--2" />
-      <ParticlesProvider init={initParticles}>
-        <Particles
-          id="hero-particles"
-          className="hero-banner__particles"
-          options={particlesOptions}
-        />
-      </ParticlesProvider>
-      <div className="hero-banner__noise" />
 
       <div className="hero-banner__content">
         {/* Kicker */}
@@ -76,7 +27,7 @@ export default function HeroBanner() {
           </span>
         </h1>
 
-        {/* Short, convincing subtitle */}
+        {/* Short subtitle */}
         <p className="hero-banner__desc">
           A hand-curated directory of the web's best tools, design inspiration, and hidden gems.
         </p>
@@ -87,7 +38,7 @@ export default function HeroBanner() {
             className="hero-banner__search-bar"
             role="button"
             tabIndex={0}
-            aria-label="Search remarkable websites"
+            aria-label="Search amazing websites"
             onClick={() => setSearchOpen(true)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
@@ -97,7 +48,7 @@ export default function HeroBanner() {
             }}
           >
             <Search size={18} className="hero-banner__search-icon" />
-            <span className="hero-banner__search-placeholder">Search remarkable websites</span>
+            <span className="hero-banner__search-placeholder">Search amazing websites</span>
             <kbd className="hero-banner__search-shortcut">⌘K</kbd>
           </div>
 

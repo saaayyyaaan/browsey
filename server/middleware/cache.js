@@ -6,10 +6,19 @@ export function clearServerCache() {
 }
 
 // Paths that must NEVER be cached because they return user-specific or
-// interaction-critical data (likes, saves, bookmarks, auth). Caching these
-// causes stale like/save state after refresh and can leak one user's data
-// to another.
-const NO_CACHE_PATTERNS = [/\/me\b/, /\/user\b/, /\/likes/, /\/bookmarks?\b/, /\/auth\//];
+// interaction-critical data (likes, saves, bookmarks, auth, payments, uploads).
+// Caching these causes stale state and can leak sensitive data across users.
+const NO_CACHE_PATTERNS = [
+  /\/me\b/,
+  /\/users?\b/,
+  /\/likes/,
+  /\/bookmarks?\b/,
+  /\/auth\//,
+  /\/payments\//,
+  /\/upload\//,
+  /\/waitlist\//,
+  /\/newsletter\//,
+];
 
 export function cacheMiddleware(ttlSeconds = 60) {
   return async (c, next) => {
@@ -21,11 +30,11 @@ export function cacheMiddleware(ttlSeconds = 60) {
     }
 
     const authHeader = c.req.header('Authorization');
+    const cookieHeader = c.req.header('Cookie');
     const path = c.req.path;
 
-    // Never cache authenticated requests or user-specific endpoints —
-    // responses may contain per-user liked/saved state.
-    if (authHeader || NO_CACHE_PATTERNS.some((re) => re.test(path))) {
+    // Never cache authenticated requests or user-specific/sensitive endpoints
+    if (authHeader || cookieHeader || NO_CACHE_PATTERNS.some((re) => re.test(path))) {
       await next();
       return;
     }
@@ -49,6 +58,7 @@ export function cacheMiddleware(ttlSeconds = 60) {
           timestamp: Date.now(),
         });
         c.header('X-Server-Cache', 'MISS');
+        c.header('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
       } catch (_) {}
     }
   };

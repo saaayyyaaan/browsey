@@ -568,8 +568,9 @@ app.post('/:id/claim', authMiddleware, async (c) => {
   });
 });
 
-// Ultra-fast parallel DNS TXT resolver helper
+// Strict parallel DNS TXT resolver helper - MUST match exact unique code
 async function checkTxtParallel(domain, code) {
+  if (!code || code.length < 15) return false;
   const domainsToCheck = [domain, `browsey-verify.${domain}`, `_browsey.${domain}`];
   const promises = [];
 
@@ -582,7 +583,7 @@ async function checkTxtParallel(domain, code) {
         resolver.setServers(['8.8.8.8', '1.1.1.1', '9.9.9.9']);
         const records = await resolver.resolveTxt(d);
         const flat = records.flat();
-        return flat.some(r => r.includes(code) || r.toLowerCase().includes('browsey-verify-'));
+        return flat.some(r => r === code || r.includes(code));
       } catch (e) { return false; }
     })());
 
@@ -592,7 +593,7 @@ async function checkTxtParallel(domain, code) {
         const res = await fetch(`https://dns.google/resolve?name=${encodeURIComponent(d)}&type=TXT&nocache=${Date.now()}`);
         if (res.ok) {
           const json = await res.json();
-          return json.Answer && json.Answer.some(a => a.data && (a.data.includes(code) || a.data.toLowerCase().includes('browsey-verify-')));
+          return json.Answer && json.Answer.some(a => a.data && a.data.includes(code));
         }
       } catch (e) { return false; }
     })());
@@ -605,7 +606,7 @@ async function checkTxtParallel(domain, code) {
         });
         if (res.ok) {
           const json = await res.json();
-          return json.Answer && json.Answer.some(a => a.data && (a.data.includes(code) || a.data.toLowerCase().includes('browsey-verify-')));
+          return json.Answer && json.Answer.some(a => a.data && a.data.includes(code));
         }
       } catch (e) { return false; }
     })());
@@ -618,7 +619,7 @@ async function checkTxtParallel(domain, code) {
         });
         if (res.ok) {
           const json = await res.json();
-          return json.Answer && json.Answer.some(a => a.data && (a.data.includes(code) || a.data.toLowerCase().includes('browsey-verify-')));
+          return json.Answer && json.Answer.some(a => a.data && a.data.includes(code));
         }
       } catch (e) { return false; }
     })());
@@ -633,7 +634,12 @@ app.post('/:id/verify-ownership', authMiddleware, async (c) => {
   const user = c.get('user');
   const websiteId = c.req.param('id');
   const body = await c.req.json().catch(() => ({}));
-  const method = body.method || 'all';
+  const method = body.method; // MUST be explicitly provided — no fallback to 'all'
+
+  // Reject if no method specified
+  if (!method || !['dns_txt', 'dns_cname', 'html_tag', 'html_file'].includes(method)) {
+    return c.json({ error: 'Invalid verification method. Please select DNS TXT, DNS CNAME, HTML Tag, or HTML File.' }, 400);
+  }
 
   const [claim] = await db.select().from(websiteOwnership)
     .where(and(
@@ -651,60 +657,90 @@ app.post('/:id/verify-ownership', authMiddleware, async (c) => {
   const cleanDomain = domain.replace(/^www\./, '');
   const code = claim.verificationCode;
 
+  console.log(`[VERIFY] Attempting verification for ${cleanDomain} | method=${method} | code=${code}`);
+
   let verified = false;
   let errorMsg = '';
 
-  // 1. Check DNS TXT Record (Ultra-fast parallel DNS lookup across 4 global resolvers)
-  if (!verified && (method === 'all' || method === 'dns_txt')) {
+  // 1. Check DNS TXT Record ONLY
+  if (method === 'dns_txt') {
     verified = await checkTxtParallel(cleanDomain, code);
+    console.log(`[VERIFY] DNS TXT result for ${cleanDomain}: ${verified}`);
     if (!verified) {
-      errorMsg = 'DNS TXT record not detected yet. If you just added it, please allow 10-30 seconds for DNS propagation.';
+      errorMsg = `DNS TXT record not detected for ${cleanDomain}. Please add a TXT record with value "${code}" to your domain\'s DNS settings and wait 1-5 minutes for propagation.`;
     }
   }
 
-  // 2. Check DNS CNAME Record
-  if (!verified && (method === 'all' || method === 'dns_cname')) {
+  // 2. Check DNS CNAME Record ONLY
+  if (method === 'dns_cname') {
     try {
       const { promises: dns } = await import('dns');
       const cnames = await dns.resolveCname(`browsey-verify.${cleanDomain}`);
-      if (cnames.some(cname => cname.includes('verify.browsey.space') || cname.includes(code))) {
+      console.log(`[VERIFY] CNAME records for browsey-verify.${cleanDomain}:`, cnames);
+      // CNAME must point EXACTLY to verify.browsey.space
+      if (cnames.some(cname => cname === 'verify.browsey.space' || cname === 'verify.browsey.space.')) {
         verified = true;
       }
     } catch (err) {
-      if (!errorMsg) errorMsg = 'DNS CNAME record not detected yet.';
+      console.log(`[VERIFY] CNAME lookup failed for browsey-verify.${cleanDomain}: ${err.code || err.message}`);
+    }
+    if (!verified) {
+      errorMsg = `DNS CNAME record not detected. Please add a CNAME record for "browsey-verify.${cleanDomain}" pointing to "verify.browsey.space" and wait 1-5 minutes for propagation.`;
     }
   }
 
-  // 3. Check HTML Meta Tag
-  if (!verified && (method === 'all' || method === 'html_tag')) {
+  // 3. Check HTML Meta Tag ONLY
+  if (method === 'html_tag') {
     try {
-      const resp = await fetch(`https://${cleanDomain}`, { headers: { 'User-Agent': 'BrowseyBot-Verification/1.0' }, timeout: 8000 });
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 8000);
+      const resp = await fetch(`https://${cleanDomain}`, {
+        headers: { 'User-Agent': 'BrowseyBot-Verification/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
       if (resp.ok) {
         const html = await resp.text();
-        if (html.includes(code)) {
-          verified = true;
-        }
+        // Must find the EXACT meta tag with our verification code
+        const metaRegex = new RegExp(`<meta\\s+name=["']browsey-verification["']\\s+content=["']${code.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')}["']`, 'i');
+        verified = metaRegex.test(html);
+        console.log(`[VERIFY] HTML meta tag check for ${cleanDomain}: ${verified}`);
       }
     } catch (err) {
-      if (!errorMsg) errorMsg = 'HTML meta tag not detected yet.';
+      console.log(`[VERIFY] HTML fetch failed for ${cleanDomain}: ${err.message}`);
+    }
+    if (!verified) {
+      errorMsg = `HTML meta tag not detected on ${cleanDomain}. Please add <meta name="browsey-verification" content="${code}"> to the <head> of your homepage.`;
     }
   }
 
-  // 4. Check HTML Verification File
-  if (!verified && (method === 'all' || method === 'html_file')) {
+  // 4. Check HTML Verification File ONLY
+  if (method === 'html_file') {
     try {
       const fileUrl = `https://${cleanDomain}/${code}.html`;
-      const resp = await fetch(fileUrl, { headers: { 'User-Agent': 'BrowseyBot-Verification/1.0' }, timeout: 8000 });
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 8000);
+      const resp = await fetch(fileUrl, {
+        headers: { 'User-Agent': 'BrowseyBot-Verification/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
       if (resp.ok) {
         const text = await resp.text();
-        if (text.includes(code)) {
-          verified = true;
-        }
+        verified = text.trim().includes(`browsey-site-verification: ${code}`);
+        console.log(`[VERIFY] HTML file check for ${fileUrl}: ${verified}`);
+      } else {
+        console.log(`[VERIFY] HTML file returned status ${resp.status} for ${fileUrl}`);
       }
     } catch (err) {
-      if (!errorMsg) errorMsg = 'HTML verification file not detected yet.';
+      console.log(`[VERIFY] HTML file fetch failed for ${cleanDomain}: ${err.message}`);
+    }
+    if (!verified) {
+      errorMsg = `HTML verification file not found at https://${cleanDomain}/${code}.html. Please upload a file named "${code}.html" containing "browsey-site-verification: ${code}" to your site root.`;
     }
   }
+
+  console.log(`[VERIFY] Final result for ${cleanDomain}: verified=${verified}`);
 
   if (verified) {
     await db.update(websiteOwnership)
@@ -713,7 +749,7 @@ app.post('/:id/verify-ownership', authMiddleware, async (c) => {
 
     return c.json({ success: true, message: 'Ownership verified! You are now the official verified owner of this website.' });
   } else {
-    return c.json({ error: errorMsg || 'Verification record not found. Please double check the record details and try again.' }, 400);
+    return c.json({ error: errorMsg || 'Verification failed. Please set up the verification record and try again.' }, 400);
   }
 });
 

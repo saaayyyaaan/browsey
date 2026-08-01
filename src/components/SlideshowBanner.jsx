@@ -4,7 +4,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from '../compat/router';
 import { Arrow, Globe, ChevronLeft, ChevronRight } from './Icons';
 
-import { getWebsiteLogo } from '../data/utils';
+import { getWebsiteLogo, getOutboundUrl } from '../data/utils';
 
 function getWebsiteCover(site) {
   if (!site) return '';
@@ -163,7 +163,7 @@ export default function SlideshowBanner({ sites = [] }) {
           </Link>
           {current.url && (
             <a
-              href={current.url}
+              href={getOutboundUrl(current.url)}
               target="_blank"
               rel="noopener noreferrer"
               className="hero-ss__btn hero-ss__btn--ghost"

@@ -4,23 +4,29 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "concurrently \"node --watch server/index.js\" \"next dev\"",
     "build": "next build",
+    "dev": "concurrently \"node --watch server/index.js\" \"next dev\"",
     "start": "next start",
     "db:generate": "npx drizzle-kit generate",
     "db:migrate": "node server/db/migrate.js",
     "db:seed": "node server/db/seed.js",
     "db:studio": "npx drizzle-kit studio",
-    "server": "node server/index.js"
+    "server": "node server/index.js",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "devDependencies": {
     "concurrently": "^10.0.3",
-    "drizzle-kit": "^0.31.10"
+    "drizzle-kit": "^0.31.10",
+    "wrangler": "^4.118.0"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1092.0",
     "@hono/node-server": "^2.0.11",
     "@libsql/client": "^0.17.4",
+    "@opennextjs/cloudflare": "^1.20.2",
     "@simplewebauthn/browser": "^13.3.0",
     "@simplewebauthn/server": "^13.3.2",
     "@tsparticles/engine": "^4.3.2",
@@ -37,6 +43,7 @@
     "next": "^16.2.12",
     "nodemailer": "^9.0.3",
     "otplib": "^13.4.1",
+    "playwright": "^1.62.1",
     "qrcode": "^1.5.4",
     "react": "latest",
     "react-dom": "latest",

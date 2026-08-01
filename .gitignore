@@ -17,3 +17,13 @@ dist/
 Thumbs.db
 claude-seo/
 
+
+# OpenNext & Build output
+.open-next
+out/
+scratch/
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example

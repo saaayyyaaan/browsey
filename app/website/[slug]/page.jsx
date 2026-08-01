@@ -1,7 +1,8 @@
 import WebsiteProfilePage from '../../../src/views/WebsiteProfilePage';
 
 export async function generateMetadata({ params }) {
-  const slug = params?.slug || '';
+  const resolvedParams = await params;
+  const slug = resolvedParams?.slug || '';
   let title = `${slug} — Website Profile`;
   let description = `Explore features, reviews, screenshots, and details for ${slug} on Browsey.`;
   let ogImage = null;

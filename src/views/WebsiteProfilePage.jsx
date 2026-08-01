@@ -10,7 +10,7 @@ import RatingStars from '../components/RatingStars';
 import { Bookmark, Heart, Arrow, ArrowUp, StarIcon, Share, Eye, Calendar, Building, User, Tag, Globe, Spark, Check, X, Edit3, Upload, Image as ImageIcon, Copy, Plus, ChevronLeft, ChevronRight, Trash2, CategoryIcon } from '../components/Icons';
 import { useStore } from '../store';
 import * as api from '../api';
-import { formatNumber, pricingLabels, getInitialAvatar, getWebsiteLogo } from '../data/utils';
+import { formatNumber, pricingLabels, getInitialAvatar, getWebsiteLogo, getOutboundUrl } from '../data/utils';
 import ImageCropModal from '../components/ImageCropModal';
 import CustomSelect from '../components/CustomSelect';
 import UnsavedChangesModal from '../components/UnsavedChangesModal';
@@ -336,19 +336,8 @@ export default function WebsiteProfilePage() {
     (site.pendingClaims && site.pendingClaims.some(c => String(c.userId) === String(user.id)))
   ));
 
-  // Background auto-check verification if user has a pending claim
-  useEffect(() => {
-    if (site && userPendingClaim && !site.owner) {
-      api.verifyWebsiteOwnership(site.id, 'all')
-        .then(res => {
-          if (res?.success) {
-            notify('Domain ownership verified automatically!');
-            api.getWebsiteBySlug(slug).then(s => setSite(s)).catch(() => {});
-          }
-        })
-        .catch(() => {});
-    }
-  }, [userPendingClaim, site, slug]);
+  // Note: No automatic background verification — users must explicitly click
+  // "Verify Ownership" after completing DNS/HTML setup on their domain.
 
   if (loading) return (
     <div className="page-shell">
@@ -414,15 +403,21 @@ export default function WebsiteProfilePage() {
     setClaimStatusMsg('');
     try {
       const res = await api.verifyWebsiteOwnership(site.id, claimMethod);
-      notify('Ownership verified successfully!');
-      setClaimStatusMsg('Ownership verified! You are now the official verified owner of this listing.');
-      const updatedSite = await api.getWebsiteBySlug(slug);
-      setSite(updatedSite);
-      setTimeout(() => {
-        setClaimModalOpen(false);
-      }, 1500);
+      // Backend returns { success: true } ONLY if real DNS/HTML verification passed
+      if (res && res.success === true) {
+        notify('Ownership verified successfully!');
+        setClaimStatusMsg('Ownership verified! You are now the official verified owner of this listing.');
+        const updatedSite = await api.getWebsiteBySlug(slug);
+        setSite(updatedSite);
+        setTimeout(() => {
+          setClaimModalOpen(false);
+        }, 1500);
+      } else {
+        // Backend returned 200 but no success flag — treat as failure
+        setClaimStatusMsg(res?.error || 'Verification failed. Please complete the DNS or HTML setup first and try again.');
+      }
     } catch (err) {
-      setClaimStatusMsg('Verification failed: ' + (err.message || 'Record not detected yet. Please double-check setup and propagation.'));
+      setClaimStatusMsg(err.message || 'Verification failed. The record was not detected. Please complete the DNS or HTML setup and wait for propagation before retrying.');
     } finally {
       setVerifying(false);
     }
@@ -829,7 +824,7 @@ export default function WebsiteProfilePage() {
             </div>
 
             <a
-              href={site.url}
+              href={getOutboundUrl(site.url)}
               target="_blank"
               rel="noopener noreferrer"
               className="dark-button wp-visit-button"
@@ -1369,7 +1364,7 @@ export default function WebsiteProfilePage() {
 
                 <div className="wp-info-row" style={{ borderBottom: site.socialLinks && Object.values(site.socialLinks).some(Boolean) ? '1px solid var(--border)' : 'none' }}>
                   <span className="wp-info-label">Website URL</span>
-                  <a href={site.url} target="_blank" rel="noopener noreferrer" className="wp-info-val">
+                  <a href={getOutboundUrl(site.url)} target="_blank" rel="noopener noreferrer" className="wp-info-val">
                     {(() => { try { return new URL(site.url).hostname.replace(/^www\./, ''); } catch { return site.url; } })()}
                   </a>
                 </div>
@@ -1427,7 +1422,7 @@ export default function WebsiteProfilePage() {
       </div>
 
       {claimModalOpen && claimData && (
-        <div className="modal-backdrop claim-backdrop" onClick={() => setClaimModalOpen(false)} style={{ background: '#000000', backdropFilter: 'none', WebkitBackdropFilter: 'none' }}>
+        <div className="modal-backdrop claim-backdrop" onClick={() => setClaimModalOpen(false)} style={{ background: 'rgba(0, 0, 0, 0.72)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)' }}>
           <div className="modal-content claim-modal" onClick={e => e.stopPropagation()} style={{ background: '#020202', border: '1px solid #141414', borderRadius: 0, color: '#ffffff' }}>
             <button className="modal-close" onClick={() => setClaimModalOpen(false)} aria-label="Close" style={{ borderRadius: 0, background: '#101010', border: '1px solid #1f1f1f', color: '#ffffff' }}><X size={16} /></button>
             <h2 className="claim-modal-title" style={{ color: '#ffffff' }}>Claim ownership of <em>{site.name}.</em></h2>
@@ -1452,9 +1447,9 @@ export default function WebsiteProfilePage() {
                     fontSize: 12,
                     fontWeight: 600,
                     cursor: 'pointer',
-                    background: claimMethod === m.id ? '#ffffff' : 'transparent',
-                    color: claimMethod === m.id ? '#000000' : '#777777',
-                    border: 'none',
+                    background: claimMethod === m.id ? '#1e1e1e' : 'transparent',
+                    color: claimMethod === m.id ? '#ffffff' : '#888888',
+                    border: claimMethod === m.id ? '1px solid #333333' : '1px solid transparent',
                     transition: 'all 0.15s ease'
                   }}
                 >

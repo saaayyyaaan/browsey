@@ -5,6 +5,24 @@ export function getFaviconUrl(websiteUrl) {
   } catch { return ''; }
 }
 
+export function getOutboundUrl(url, source = 'browsey') {
+  if (!url) return '#';
+  try {
+    let raw = String(url).trim();
+    if (!/^https?:\/\//i.test(raw)) {
+      raw = 'https://' + raw;
+    }
+    const parsed = new URL(raw);
+    parsed.searchParams.set('utm_source', source);
+    parsed.searchParams.set('utm_medium', 'directory');
+    parsed.searchParams.set('utm_campaign', 'browsey');
+    parsed.searchParams.set('ref', source);
+    return parsed.toString();
+  } catch {
+    return url;
+  }
+}
+
 export function getWebsiteLogo(site) {
   if (!site) return '';
   if (site.favicon && site.favicon !== 'null' && site.favicon !== 'undefined') return site.favicon;

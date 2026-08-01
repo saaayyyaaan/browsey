@@ -16,17 +16,17 @@ export default function GlobalBackground() {
     detectRetina: true,
     background: { color: 'transparent' },
     particles: {
-      number: { value: 55, density: { enable: true } },
+      number: { value: 75, density: { enable: true, area: 800 } },
       color: { value: '#ffffff' },
       shape: { type: 'circle' },
-      size: { value: { min: 0.4, max: 1.6 } },
+      size: { value: { min: 0.5, max: 1.4 } },
       opacity: {
-        value: { min: 0.05, max: 0.35 },
-        animation: { enable: true, speed: 0.5, sync: false },
+        value: { min: 0.20, max: 0.65 },
+        animation: { enable: true, speed: 0.6, sync: false },
       },
       move: {
         enable: true,
-        speed: 0.2,
+        speed: 0.3,
         direction: 'none',
         random: true,
         straight: false,
@@ -36,7 +36,7 @@ export default function GlobalBackground() {
     },
     interactivity: {
       events: { onHover: { enable: true, mode: 'parallax' } },
-      modes: { parallax: { enable: true, force: 10, smooth: 20 } },
+      modes: { parallax: { enable: true, force: 12, smooth: 20 } },
     },
   }), []);
 

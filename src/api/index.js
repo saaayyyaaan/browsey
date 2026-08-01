@@ -42,8 +42,8 @@ async function fetchApi(endpoint, options = {}) {
   return data;
 }
 
-async function fetchApiRaw(endpoint, options = {}) {
-  const token = localStorage.getItem('browsey_auth_token');
+async function fetchApiRaw(endpoint, options = {}, retried = false) {
+  const token = typeof window !== 'undefined' ? localStorage.getItem('browsey_auth_token') : null;
   const headers = {
     'Content-Type': 'application/json',
     ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
@@ -55,8 +55,13 @@ async function fetchApiRaw(endpoint, options = {}) {
     response = await fetch(`${API_BASE}${endpoint}`, {
       ...options,
       headers,
+      cache: 'no-store',
     });
   } catch (netErr) {
+    if (!retried) {
+      await new Promise(r => setTimeout(r, 250));
+      return fetchApiRaw(endpoint, options, true);
+    }
     throw new Error('Unable to connect to server. Please check your connection or restart the API server.');
   }
 
@@ -65,10 +70,18 @@ async function fetchApiRaw(endpoint, options = {}) {
   try {
     data = text ? JSON.parse(text) : {};
   } catch (jsonErr) {
+    if (!retried && response.status !== 404) {
+      await new Promise(r => setTimeout(r, 250));
+      return fetchApiRaw(endpoint, options, true);
+    }
     throw new Error(`Server returned non-JSON response (${response.status})`);
   }
 
   if (!response.ok) {
+    if (!retried && (response.status >= 500 || response.status === 301 || response.status === 302 || response.status === 307)) {
+      await new Promise(r => setTimeout(r, 250));
+      return fetchApiRaw(endpoint, options, true);
+    }
     const error = new Error(data.error || `Request failed with status ${response.status}`);
     error.status = response.status;
     error.data = data;
@@ -424,7 +437,8 @@ export async function trackWebsiteView(idOrSlug) {
   return res;
 }
 
-export async function verifyWebsiteOwnership(websiteId, method = 'all') {
+export async function verifyWebsiteOwnership(websiteId, method) {
+  if (!method) throw new Error('Verification method is required');
   return fetchApi(`/websites/${websiteId}/verify-ownership`, {
     method: 'POST',
     body: JSON.stringify({ method }),
