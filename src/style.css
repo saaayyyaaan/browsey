@@ -504,8 +504,31 @@ em,
   .hero-banner__search-shortcut {
     display: none;
   }
-  .hero-banner__scroll-cue {
+  .hero-banner__search-tags {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    white-space: nowrap !important;
+    -webkit-overflow-scrolling: touch;
+    width: 100% !important;
+    justify-content: flex-start !important;
+    padding: 4px 0 6px !important;
+    gap: 6px !important;
+    scrollbar-width: none !important;
+  }
+  .hero-banner__search-tags::-webkit-scrollbar {
     display: none !important;
+  }
+  .hero-banner__tag-label {
+    font-size: 11px !important;
+    flex-shrink: 0 !important;
+    margin-right: 2px !important;
+  }
+  .hero-banner__tag-link {
+    font-size: 11px !important;
+    padding: 4px 9px !important;
+    border-radius: 0px !important;
+    flex-shrink: 0 !important;
   }
   .hero-banner__trust {
     margin-top: 18px !important;
