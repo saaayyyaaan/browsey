@@ -154,15 +154,18 @@ export async function listWebsites({ categories: catSlugs = [], pricing = [], mi
     }
   }
 
-  // Calculate popularity score: Likes (x5) + Saves (x4) + Ratings * Reviews (x3) + Views (x0.05) + Trending Bonus
+  // Calculate popularity score based on real user engagement & recency
   const getPopularityScore = (w) => {
     const likes = Number(w.likeCount || 0);
     const saves = Number(w.bookmarkCount || 0);
     const rating = Number(w.ratingAvg || 0);
     const reviews = Number(w.reviewCount || 0);
     const views = Number(w.viewCount || 0);
-    const trendingBonus = w.isTrending ? 50 : 0;
-    return (likes * 5) + (saves * 4) + (rating * reviews * 3) + (views * 0.05) + trendingBonus;
+
+    const ageInDays = w.createdAt ? (Date.now() - new Date(w.createdAt).getTime()) / (1000 * 60 * 60 * 24) : 30;
+    const recencyBonus = ageInDays <= 7 ? Math.max(0, 35 - ageInDays * 4) : 0;
+
+    return (likes * 50) + (saves * 40) + (reviews * 30) + (rating * 10) + (views * 0.1) + recencyBonus;
   };
 
   // Sort
@@ -266,13 +269,27 @@ export async function getFeaturedWebsites(limit = 8) {
   return enrichWebsiteList(rows);
 }
 
-/** Get trending websites */
+/** Get trending & popular websites based on likes, saves, reviews, rating, views */
 export async function getTrendingWebsites(limit = 8) {
   const rows = await db.select().from(websites)
-    .where(and(eq(websites.isTrending, true), isNull(websites.deletedAt), eq(websites.status, 'published')))
-    .orderBy(desc(websites.viewCount))
-    .limit(limit);
-  return enrichWebsiteList(rows);
+    .where(and(isNull(websites.deletedAt), eq(websites.status, 'published')));
+  const enriched = await enrichWebsiteList(rows);
+
+  const getPopularityScore = (w) => {
+    const likes = Number(w.likeCount || 0);
+    const saves = Number(w.bookmarkCount || 0);
+    const rating = Number(w.ratingAvg || 0);
+    const reviews = Number(w.reviewCount || 0);
+    const views = Number(w.viewCount || 0);
+
+    const ageInDays = w.createdAt ? (Date.now() - new Date(w.createdAt).getTime()) / (1000 * 60 * 60 * 24) : 30;
+    const recencyBonus = ageInDays <= 7 ? Math.max(0, 35 - ageInDays * 4) : 0;
+
+    return (likes * 50) + (saves * 40) + (reviews * 30) + (rating * 10) + (views * 0.1) + recencyBonus;
+  };
+
+  enriched.sort((a, b) => getPopularityScore(b) - getPopularityScore(a));
+  return enriched.slice(0, limit);
 }
 
 /** Get top-rated websites */

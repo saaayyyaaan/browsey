@@ -165,15 +165,7 @@ export default function ProfilePage() {
         <div
           className="profile-banner"
           style={profileUser.bannerUrl ? { backgroundImage: `url(${profileUser.bannerUrl})` } : {}}
-        >
-          {!profileUser.bannerUrl && (
-            <div className="profile-banner-default">
-              <div className="profile-banner-text-art">
-                Ahead of the Curve
-              </div>
-            </div>
-          )}
-        </div>
+        />
       </div>
 
       {/* Profile Card */}

@@ -25,18 +25,21 @@ function MarqueeSkeleton() {
 export default function HomePage() {
   const { setSearchOpen } = useStore();
   const [trending, setTrending] = useState([]);
+  const [newest, setNewest] = useState([]);
   const [featuredCollections, setFeaturedCollections] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function loadData() {
       try {
-        const [tr, fc] = await Promise.all([
+        const [tr, nw, fc] = await Promise.all([
           api.getTrendingWebsites(8),
+          api.getNewestWebsites(8),
           api.getFeaturedCollections(3),
         ]);
 
         setTrending(tr || []);
+        setNewest(nw || []);
         setFeaturedCollections(fc || []);
       } catch (err) {
         console.error('Failed to load homepage data:', err);
@@ -72,14 +75,14 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* DISCOVER WEBSITES GRID */}
-      <section className="content-section latest" id="all" style={{ marginBottom: 44 }}>
+      {/* TRENDING & POPULAR WEBSITES GRID */}
+      <section className="content-section trending" id="trending" style={{ marginBottom: 44 }}>
         <div className="section-heading">
           <div>
-            <span className="section-kicker">EXPLORE DIRECTORY</span>
-            <h2>Fresh <em>discoveries.</em></h2>
+            <span className="section-kicker">POPULAR & TRENDING</span>
+            <h2>Trending & <em>popular.</em></h2>
           </div>
-          <Link to="/explore" className="text-link">Explore all websites <Arrow /></Link>
+          <Link to="/trending" className="text-link">View all trending <Arrow /></Link>
         </div>
 
         {loading && trending.length === 0 ? (
@@ -100,6 +103,40 @@ export default function HomePage() {
         ) : (
           <div className="site-grid">
             {trending.slice(0, 8).map(site => (
+              <WebsiteCard key={site.slug || site.id} site={site} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* FRESH DISCOVERIES WEBSITES GRID */}
+      <section className="content-section latest" id="all" style={{ marginBottom: 44 }}>
+        <div className="section-heading">
+          <div>
+            <span className="section-kicker">EXPLORE DIRECTORY</span>
+            <h2>Fresh <em>discoveries.</em></h2>
+          </div>
+          <Link to="/explore" className="text-link">Explore all websites <Arrow /></Link>
+        </div>
+
+        {loading && newest.length === 0 ? (
+          <div className="site-grid">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="skeleton-card">
+                <div className="skeleton-cover" />
+                <div className="skeleton-body">
+                  <div className="skeleton-header">
+                    <div className="skeleton-avatar" />
+                    <div className="skeleton-title" />
+                  </div>
+                  <div className="skeleton-line" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="site-grid">
+            {newest.slice(0, 8).map(site => (
               <WebsiteCard key={site.slug || site.id} site={site} />
             ))}
           </div>
