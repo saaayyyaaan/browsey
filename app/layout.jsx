@@ -5,6 +5,7 @@ import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 
 export const metadata = {
+  metadataBase: new URL('https://browsey.space'),
   title: {
     default: 'Browsey — Discover & Curate the Best Websites',
     template: '%s — Browsey',
@@ -20,11 +21,21 @@ export const metadata = {
     title: 'Browsey — Discover & Curate the Best Websites',
     description: 'The minimalist platform for discovering, organizing, and showcasing hand-picked websites and design inspiration.',
     siteName: 'Browsey',
+    images: [
+      {
+        url: 'https://browsey.space/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'Browsey — Discover & Curate the Best Websites',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Browsey — Discover & Curate the Best Websites',
     description: 'The minimalist platform for discovering, organizing, and showcasing hand-picked websites and design inspiration.',
+    images: ['https://browsey.space/og-image.png'],
+    creator: '@saaayyyaaan',
   },
   robots: {
     index: true,
