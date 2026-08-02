@@ -15,11 +15,14 @@ import uploadRoutes from './routes/upload.js';
 import waitlistRoutes from './routes/waitlist.js';
 import paymentsRoutes from './routes/payments.js';
 import newsletterRoutes from './routes/newsletter.js';
+import adminRoutes from './routes/admin.js';
+import { ensureAdminUser, getAdminBlogPosts } from './dal/admin.js';
 import { client } from './db/index.js';
+
 
 let tablesEnsured = false;
 
-// Auto-initialize collection_bookmarks, collection_views, website_likes tables if missing
+// Auto-initialize collection_bookmarks, collection_views, website_likes, blog_posts tables if missing
 export async function ensureTablesExist() {
   if (tablesEnsured) return;
   try {
@@ -115,6 +118,23 @@ export async function ensureTablesExist() {
         created_at TEXT DEFAULT (datetime('now')) NOT NULL
       );
     `);
+    await client.execute(`
+      CREATE TABLE IF NOT EXISTS blog_posts (
+        id TEXT PRIMARY KEY,
+        slug TEXT UNIQUE NOT NULL,
+        title TEXT NOT NULL,
+        subtitle TEXT DEFAULT '',
+        category TEXT DEFAULT 'Editorial',
+        author TEXT DEFAULT 'Sayan Maitra',
+        cover_image TEXT DEFAULT '',
+        content TEXT NOT NULL,
+        status TEXT DEFAULT 'published' NOT NULL,
+        views INTEGER DEFAULT 0 NOT NULL,
+        created_at TEXT DEFAULT (datetime('now')) NOT NULL,
+        updated_at TEXT DEFAULT (datetime('now')) NOT NULL
+      );
+    `);
+    await ensureAdminUser();
     tablesEnsured = true;
   } catch (err) {
     console.error('Ensure tables error:', err.message);
@@ -139,6 +159,17 @@ app.use('/api/*', cacheMiddleware(60));
 // Health check
 app.get('/api/health', (c) => c.json({ status: 'ok', timestamp: new Date().toISOString() }));
 
+// Public blog posts
+app.get('/api/blogs', async (c) => {
+  try {
+    const posts = await getAdminBlogPosts();
+    const published = posts.filter(p => p.status === 'published');
+    return c.json({ posts: published });
+  } catch (err) {
+    return c.json({ posts: [] });
+  }
+});
+
 // Mount routes
 app.route('/api/auth', authRoutes);
 app.route('/api/websites', websitesRoutes);
@@ -152,6 +183,7 @@ app.route('/api/upload', uploadRoutes);
 app.route('/api/waitlist', waitlistRoutes);
 app.route('/api/payments', paymentsRoutes);
 app.route('/api/newsletter', newsletterRoutes);
+app.route('/api/admin', adminRoutes);
 
 // 404 fallback
 app.notFound((c) => c.json({ error: 'Not found' }, 404));

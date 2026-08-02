@@ -10,4 +10,5 @@ export { collections, collectionWebsites, collectionBookmarks, collectionViews, 
 export { notifications } from './notifications.js';
 export { reports, moderationActions } from './moderation.js';
 export { newsletterSubscribers } from './newsletter.js';
+export { blogPosts } from './blogs.js';
 

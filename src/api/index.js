@@ -716,3 +716,101 @@ export async function subscribeNewsletter(email, source = 'website') {
   });
 }
 
+// ── Admin Portal API ────────────────────────────────────────────────────────
+export async function adminLoginStep1(email, password) {
+  return fetchApi('/admin/login', {
+    method: 'POST',
+    body: JSON.stringify({ email, password }),
+  });
+}
+
+export async function adminVerify2FA(tempToken, totpCode) {
+  return fetchApi('/admin/verify-2fa', {
+    method: 'POST',
+    body: JSON.stringify({ tempToken, totpCode }),
+  });
+}
+
+export async function getAdminSession() {
+  return fetchApi('/admin/me');
+}
+
+export async function adminLogout() {
+  return fetchApi('/admin/logout', { method: 'POST' });
+}
+
+export async function getAdminStats() {
+  return fetchApi('/admin/stats');
+}
+
+export async function getAdminUsers(params = {}) {
+  const query = new URLSearchParams(params).toString();
+  return fetchApi(`/admin/users${query ? `?${query}` : ''}`);
+}
+
+export async function updateAdminUser(id, data) {
+  return fetchApi(`/admin/users/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(data),
+  });
+}
+
+export async function deleteAdminUser(id) {
+  return fetchApi(`/admin/users/${id}`, { method: 'DELETE' });
+}
+
+export async function getAdminWebsites(params = {}) {
+  const query = new URLSearchParams(params).toString();
+  return fetchApi(`/admin/websites${query ? `?${query}` : ''}`);
+}
+
+export async function updateAdminWebsite(id, data) {
+  return fetchApi(`/admin/websites/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(data),
+  });
+}
+
+export async function deleteAdminWebsite(id) {
+  return fetchApi(`/admin/websites/${id}`, { method: 'DELETE' });
+}
+
+export async function getAdminCollections(params = {}) {
+  const query = new URLSearchParams(params).toString();
+  return fetchApi(`/admin/collections${query ? `?${query}` : ''}`);
+}
+
+export async function updateAdminCollection(id, data) {
+  return fetchApi(`/admin/collections/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(data),
+  });
+}
+
+export async function deleteAdminCollection(id) {
+  return fetchApi(`/admin/collections/${id}`, { method: 'DELETE' });
+}
+
+export async function getAdminBlogs() {
+  return fetchApi('/admin/blogs');
+}
+
+export async function createAdminBlog(data) {
+  return fetchApi('/admin/blogs', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+}
+
+export async function updateAdminBlog(id, data) {
+  return fetchApi(`/admin/blogs/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(data),
+  });
+}
+
+export async function deleteAdminBlog(id) {
+  return fetchApi(`/admin/blogs/${id}`, { method: 'DELETE' });
+}
+
+
